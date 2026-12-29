@@ -1,96 +1,166 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  Users, 
-  Calendar, 
-  Clock, 
-  BarChart3, 
-  Settings,
+import {
+  PieChart,
+  ShoppingBag,
+  FolderClosed,
+  UserSquare2,
+  IdCard,
+  Users,
+  BookOpen,
+  MessageSquare,
+  ChevronRight,
+  ChevronDown,
   LogOut,
-  Gamepad2,
-  X
+  X,
 } from 'lucide-react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-import Logo from './Logo';
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { useAdminData } from './AdminDataContext';
 
 interface SidebarProps {
   isOpen?: boolean;
+  collapsed?: boolean;
   onClose?: () => void;
 }
 
-const mainNavItems = [
-  { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard' },
-  { icon: Calendar, label: 'Events', href: '/events', badge: '9' },
-  { icon: Users, label: 'Users', href: '/users', badge: '12' },
-  { icon: Clock, label: 'Waitlist', href: '/waitlist', badge: '11', badgeColor: 'bg-orange-500 text-white' },
-  { icon: BarChart3, label: 'Revenue', href: '/revenue' },
-  { icon: Gamepad2, label: 'Games', href: '/games' },
-];
-
-export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
+export default function Sidebar({ isOpen = false, collapsed = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { users } = useAdminData();
+  const [quickTab, setQuickTab] = useState<'favorites' | 'recently'>('favorites');
+  const [userMenuExpanded, setUserMenuExpanded] = useState(true);
+
+  const adminUser = users.find((u) => u.role?.toLowerCase() === 'admin');
+  const displayName = adminUser
+    ? `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() || adminUser.name || 'Eventeev'
+    : 'Eventeev';
 
   const handleLogout = () => {
     localStorage.removeItem('eventeev_admin_token');
     router.push('/login');
   };
 
+  const dashboardNav = [
+    { label: 'Overview', href: '/dashboard', icon: PieChart, hasChevron: false },
+    { label: 'Events', href: '/events', icon: ShoppingBag, hasChevron: true },
+    { label: 'Revenue', href: '/revenue', icon: FolderClosed, hasChevron: true },
+  ];
+
+  const userDirectorySubItems = [
+    { label: 'Overview', href: '/users' },
+    { label: 'Events', href: '/events' },
+    { label: 'Waitlist', href: '/waitlist' },
+    { label: 'Quizzes', href: '/games' },
+    { label: 'Create Quiz', href: '/games/create' },
+  ];
+
+  const pageNav = [
+    { label: 'Account', href: '/settings', icon: IdCard },
+    { label: 'Waitlist', href: '/waitlist', icon: Users },
+    { label: 'Games', href: '/games', icon: BookOpen },
+    { label: 'Finance', href: '/revenue', icon: MessageSquare },
+  ];
+
   return (
     <>
       {/* Mobile Backdrop */}
       {isOpen && (
-        <div 
+        <div
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden animate-fade-in"
+          className="fixed inset-0 bg-black/25 backdrop-blur-[1px] z-40 lg:hidden"
         />
       )}
 
-      {/* Main Sidebar Aside */}
-      <aside 
-        className={cn(
-          "fixed top-4 bottom-4 left-4 w-72 bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 z-50 flex flex-col justify-between transition-transform duration-300 ease-out",
-          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        )}
+      <aside
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[212px] bg-white border-r border-black/[0.08] flex flex-col justify-between py-5 px-4 transition-transform duration-200 ease-out select-none ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}`}
       >
-        {/* Top Header & Branding */}
-        <div>
-          <div className="p-6 pb-4 flex items-center justify-between">
-            <Logo />
+        <div className="space-y-6 overflow-y-auto pr-0.5">
+          {/* Top Brand / Admin Profile */}
+          <div className="flex items-center justify-between px-2">
+            <Link href="/dashboard" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
+              {adminUser?.avatar ? (
+                <img
+                  src={adminUser.avatar}
+                  alt={displayName}
+                  className="w-6 h-6 rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-[#1C1C1C] text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="text-sm font-normal text-[#1C1C1C] truncate">{displayName}</span>
+            </Link>
+
             {onClose && (
-              <button 
+              <button
                 onClick={onClose}
-                className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                className="lg:hidden p-1 rounded-lg text-black/40 hover:text-[#1C1C1C] hover:bg-black/[0.04]"
+                aria-label="Close sidebar"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             )}
           </div>
 
-          {/* Quick Subtitle / Badge */}
-          <div className="px-6 pb-4">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] font-semibold text-slate-500">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>Production Console • v1.2</span>
+          {/* Favorites / Recently */}
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-4 px-2">
+              <button
+                type="button"
+                onClick={() => setQuickTab('favorites')}
+                className={`text-sm transition-colors cursor-pointer ${
+                  quickTab === 'favorites' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
+                }`}
+              >
+                Favorites
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickTab('recently')}
+                className={`text-sm transition-colors cursor-pointer ${
+                  quickTab === 'recently' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
+                }`}
+              >
+                Recently
+              </button>
+            </div>
+
+            <div className="space-y-0.5">
+              {(quickTab === 'favorites'
+                ? [
+                    { label: 'Overview', href: '/dashboard' },
+                    { label: 'Events', href: '/events' },
+                  ]
+                : [
+                    { label: 'Waitlist', href: '/waitlist' },
+                    { label: 'Games', href: '/games' },
+                  ]
+              ).map((item) => (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm text-[#1C1C1C] hover:bg-black/[0.04] transition-colors"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-black/20 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
             </div>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-280px)]">
-            <p className="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-              Platform Core
-            </p>
-
-            {mainNavItems.map((item) => {
-              const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+          {/* Dashboards */}
+          <div className="space-y-1">
+            <p className="px-3 py-1 text-xs text-black/40 font-normal">Dashboards</p>
+            {dashboardNav.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                (item.href !== '/dashboard' && pathname.startsWith(item.href));
               const Icon = item.icon;
 
               return (
@@ -98,85 +168,102 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
-                  className={cn(
-                    "flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all duration-200 group text-sm font-semibold relative",
-                    isActive 
-                      ? "text-orange-600 bg-orange-50/90 shadow-xs border border-orange-200/60" 
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                  )}
+                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${
+                    isActive
+                      ? 'bg-black/[0.04] text-[#1C1C1C]'
+                      : 'text-[#1C1C1C] hover:bg-black/[0.03]'
+                  }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "p-1.5 rounded-xl transition-colors",
-                      isActive 
-                        ? "text-orange-600 bg-white shadow-xs" 
-                        : "text-slate-400 group-hover:text-slate-700 bg-slate-100/60 group-hover:bg-slate-200/50"
-                    )}>
-                      <Icon size={17} />
-                    </div>
-                    <span>{item.label}</span>
-                  </div>
-
-                  {item.badge && (
-                    <span className={cn(
-                      "text-[10px] font-black px-2 py-0.5 rounded-full transition-transform group-hover:scale-105",
-                      item.badgeColor || (isActive ? "bg-orange-600 text-white" : "bg-slate-100 text-slate-600")
-                    )}>
-                      {item.badge}
-                    </span>
+                  {isActive && (
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />
                   )}
+                  <span className="w-4 flex items-center justify-center text-black/25 shrink-0">
+                    {item.hasChevron && !isActive ? <ChevronRight size={14} /> : null}
+                  </span>
+                  <Icon size={16} strokeWidth={1.75} className="text-[#1C1C1C] shrink-0" />
+                  <span className="truncate">{item.label}</span>
                 </Link>
               );
             })}
-
-            <div className="pt-4 mt-3 border-t border-slate-100">
-              <p className="px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                Administration
-              </p>
-              
-              <Link
-                href="/settings"
-                onClick={onClose}
-                className={cn(
-                  "flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all duration-200 group text-sm font-semibold",
-                  pathname === '/settings'
-                    ? "text-orange-600 bg-orange-50/90 shadow-xs border border-orange-200/60" 
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "p-1.5 rounded-xl transition-colors",
-                    pathname === '/settings'
-                      ? "text-orange-600 bg-white shadow-xs" 
-                      : "text-slate-400 group-hover:text-slate-700 bg-slate-100/60"
-                  )}>
-                    <Settings size={17} />
-                  </div>
-                  <span>Settings</span>
-                </div>
-              </Link>
-            </div>
-          </nav>
-        </div>
-
-        {/* Bottom Profile & Sign Out Widget */}
-        <div className="p-4 border-t border-slate-100 space-y-3">
-          <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50/80 border border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-              AE
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900 truncate">Admin Eventeev</p>
-              <p className="text-[10px] text-slate-400 font-medium truncate">admin@eventeev.com</p>
-            </div>
           </div>
 
-          <button 
+          {/* Pages */}
+          <div className="space-y-1">
+            <p className="px-3 py-1 text-xs text-black/40 font-normal">Pages</p>
+
+            {/* Expandable User Profile / Directory group */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setUserMenuExpanded((prev) => !prev)}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm text-[#1C1C1C] hover:bg-black/[0.03] transition-colors cursor-pointer"
+              >
+                <span className="w-4 flex items-center justify-center text-black/25 shrink-0">
+                  {userMenuExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                </span>
+                <UserSquare2 size={16} strokeWidth={1.75} className="text-[#1C1C1C] shrink-0" />
+                <span className="truncate">User Directory</span>
+              </button>
+
+              {userMenuExpanded && (
+                <div className="mt-0.5 space-y-0.5">
+                  {userDirectorySubItems.map((sub) => {
+                    const isSubActive = pathname === sub.href;
+                    return (
+                      <Link
+                        key={sub.label}
+                        href={sub.href}
+                        onClick={onClose}
+                        className={`block pl-11 pr-3 py-1.5 rounded-xl text-sm transition-colors ${
+                          isSubActive
+                            ? 'bg-black/[0.04] text-[#1C1C1C] font-medium'
+                            : 'text-[#1C1C1C] hover:bg-black/[0.03]'
+                        }`}
+                      >
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {pageNav.map((item) => {
+              const isActive = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onClose}
+                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${
+                    isActive
+                      ? 'bg-black/[0.04] text-[#1C1C1C]'
+                      : 'text-[#1C1C1C] hover:bg-black/[0.03]'
+                  }`}
+                >
+                  {isActive && (
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />
+                  )}
+                  <span className="w-4 flex items-center justify-center text-black/25 shrink-0">
+                    <ChevronRight size={14} />
+                  </span>
+                  <Icon size={16} strokeWidth={1.75} className="text-[#1C1C1C] shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom Subtle Sign Out */}
+        <div className="pt-3 border-t border-black/[0.06]">
+          <button
+            type="button"
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 hover:bg-rose-50/80 border border-transparent hover:border-rose-100 transition-all cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-black/50 hover:text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
           >
-            <LogOut size={14} />
+            <LogOut size={14} strokeWidth={1.75} />
             <span>Sign Out</span>
           </button>
         </div>

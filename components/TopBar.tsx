@@ -2,234 +2,256 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  Search, 
-  Bell, 
-  Command, 
-  Menu, 
-  LogOut, 
-  Settings, 
-  ExternalLink, 
-  ChevronDown,
-  ArrowUpRight
-} from 'lucide-react';
 import Link from 'next/link';
+import {
+  Search,
+  Bell,
+  PanelLeft,
+  PanelRight,
+  Star,
+  Sun,
+  History,
+} from 'lucide-react';
+import { useAdminData } from './AdminDataContext';
 
 interface TopBarProps {
-  onToggleSidebar?: () => void;
+  onToggleLeftSidebar?: () => void;
+  onToggleRightPanel?: () => void;
 }
 
-const routeTitles: Record<string, { title: string; subtitle: string }> = {
-  '/dashboard': { title: 'Executive Dashboard', subtitle: 'Platform overview, live performance & registry metrics' },
-  '/events': { title: 'Events Management', subtitle: 'Review, moderate, and track event registry' },
-  '/users': { title: 'User Directory', subtitle: 'Moderation, platform roles & access control' },
-  '/waitlist': { title: 'Waitlist Approvals', subtitle: 'Review pending applications and grant platform access' },
-  '/revenue': { title: 'Revenue & Finance', subtitle: 'Gross merchandise volume, ticketing & earnings breakdown' },
-  '/games': { title: 'Interactive Games', subtitle: 'Quizzes, live engagement & attendee challenges' },
-  '/settings': { title: 'Platform Settings', subtitle: 'System preferences, security & administrator configuration' },
+const routeMeta: Record<string, { section: string; label: string }> = {
+  '/dashboard': { section: 'Dashboards', label: 'Default' },
+  '/events': { section: 'Dashboards', label: 'Events' },
+  '/users': { section: 'Pages', label: 'Users' },
+  '/waitlist': { section: 'Pages', label: 'Waitlist' },
+  '/revenue': { section: 'Dashboards', label: 'Revenue' },
+  '/games': { section: 'Pages', label: 'Games' },
+  '/games/create': { section: 'Pages', label: 'Create Quiz' },
+  '/settings': { section: 'Pages', label: 'Account' },
 };
 
-export default function TopBar({ onToggleSidebar }: TopBarProps) {
+export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const notifRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
+  const { events, users, waitlist, quizzes, isRefreshing, refreshData } = useAdminData();
 
-  // Close dropdowns on outside click
+  const [starred, setStarred] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
-        setShowNotifications(false);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
       }
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
-        setShowProfileMenu(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const currentInfo = routeTitles[pathname] || {
-    title: pathname.split('/').filter(Boolean).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' / ') || 'Admin Portal',
-    subtitle: 'Eventeev administrative console'
-  };
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('eventeev_admin_token');
-    router.push('/login');
-  };
+  const currentRoute =
+    routeMeta[pathname] ||
+    (pathname.startsWith('/events/')
+      ? { section: 'Events', label: 'Event Details' }
+      : { section: 'Dashboards', label: 'Overview' });
 
-  const notifications = [
-    { id: 1, title: '11 Waitlist Applications Pending', desc: 'New applicants from Nigeria, Indonesia, and USA awaiting review.', time: '10m ago' },
-    { id: 2, title: 'Recent Ticket Verification', desc: '12 attendee tickets checked in successfully.', time: '1h ago' },
-    { id: 3, title: 'System Backup Complete', desc: 'All database snapshots synchronized to secure storage.', time: '4h ago' },
-  ];
+  const q = searchQuery.trim().toLowerCase();
+  const searchResults = q
+    ? [
+        ...events
+          .filter((e) => e.title?.toLowerCase().includes(q) || e.category?.toLowerCase().includes(q))
+          .slice(0, 3)
+          .map((e) => ({
+            id: `evt-${e._id || e.id}`,
+            title: e.title,
+            type: 'Event',
+            href: `/events/${e._id || e.id}`,
+          })),
+        ...users
+          .filter((u) => {
+            const name = `${u.firstName || ''} ${u.lastName || ''} ${u.name || ''}`.toLowerCase();
+            return name.includes(q) || u.email?.toLowerCase().includes(q);
+          })
+          .slice(0, 3)
+          .map((u) => ({
+            id: `usr-${u._id || u.id || u.email}`,
+            title: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email,
+            type: 'User',
+            href: '/users',
+          })),
+        ...waitlist
+          .filter((w) => {
+            const name = `${w.firstName || ''} ${w.lastName || ''} ${w.name || ''}`.toLowerCase();
+            return name.includes(q) || w.email?.toLowerCase().includes(q);
+          })
+          .slice(0, 2)
+          .map((w) => ({
+            id: `wl-${w._id || w.id || w.email}`,
+            title: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.name || w.email,
+            type: 'Waitlist',
+            href: '/waitlist',
+          })),
+        ...quizzes
+          .filter((qz) => qz.title?.toLowerCase().includes(q))
+          .slice(0, 2)
+          .map((qz) => ({
+            id: `qz-${qz._id}`,
+            title: qz.title,
+            type: 'Quiz',
+            href: '/games',
+          })),
+      ]
+    : [];
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 shadow-xs mb-6 rounded-2xl">
-      {/* Left: Mobile Toggle + Breadcrumbs & Page Heading */}
-      <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-30 h-[68px] px-5 sm:px-7 bg-white border-b border-black/[0.08] flex items-center justify-between gap-4">
+      {/* Left: Sidebar Toggle, Star, Breadcrumb */}
+      <div className="flex items-center gap-2 min-w-0">
         <button
-          onClick={onToggleSidebar}
-          className="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-          aria-label="Toggle navigation"
+          type="button"
+          onClick={onToggleLeftSidebar}
+          className="p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+          aria-label="Toggle left sidebar"
         >
-          <Menu size={22} />
+          <PanelLeft size={18} strokeWidth={1.6} />
         </button>
 
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-            <Link href="/dashboard" className="hover:text-slate-600 transition-colors">Admin</Link>
-            <span>/</span>
-            <span className="text-orange-600 font-bold">{currentInfo.title}</span>
-          </div>
-          <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            {currentInfo.title}
-          </h1>
-        </div>
+        <button
+          type="button"
+          onClick={() => setStarred((s) => !s)}
+          className="p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer hidden sm:inline-flex"
+          aria-label="Bookmark view"
+        >
+          <Star
+            size={18}
+            strokeWidth={1.6}
+            className={starred ? 'fill-[#1C1C1C] text-[#1C1C1C]' : ''}
+          />
+        </button>
+
+        <nav className="flex items-center gap-2.5 text-sm ml-1 truncate">
+          <Link
+            href="/dashboard"
+            className="text-black/40 hover:text-[#1C1C1C] transition-colors truncate"
+          >
+            {currentRoute.section}
+          </Link>
+          <span className="text-black/20">/</span>
+          <span className="text-[#1C1C1C] font-normal truncate">{currentRoute.label}</span>
+        </nav>
       </div>
 
-      {/* Right: Status Pill, Notifications, Quick Action, Profile Menu */}
-      <div className="flex items-center gap-3">
-        {/* Live Systems Badge */}
-        <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-semibold">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span>Live • Systems Normal</span>
-        </div>
-
-        {/* Global Quick Search */}
-        <div className="relative hidden md:block w-48 lg:w-64">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+      {/* Right: Search Input + Utility Icons */}
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="relative hidden md:block w-44 lg:w-48" ref={searchBoxRef}>
+          <Search
+            size={14}
+            strokeWidth={1.75}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-black/25 pointer-events-none"
+          />
           <input
+            ref={searchInputRef}
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search console..."
-            className="w-full bg-slate-100/80 border border-transparent hover:border-slate-200 focus:border-orange-500/40 rounded-xl py-2 pl-9 pr-10 text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:ring-3 focus:ring-orange-500/10 transition-all font-medium"
+            onFocus={() => setSearchOpen(true)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setSearchOpen(true);
+            }}
+            placeholder="Search"
+            className="w-full bg-black/[0.04] hover:bg-black/[0.06] focus:bg-black/[0.06] rounded-xl py-1.5 pl-8 pr-10 text-xs text-[#1C1C1C] placeholder:text-black/25 outline-none transition-colors"
           />
-          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-400 font-bold">
-            <Command size={10} />
-            <span>K</span>
-          </div>
-        </div>
+          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-black/25 pointer-events-none select-none">
+            ⌘K
+          </span>
 
-        {/* Notifications Popover */}
-        <div className="relative" ref={notifRef}>
-          <button
-            onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-2.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer"
-            aria-label="View notifications"
-          >
-            <Bell size={18} />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-orange-600 rounded-full ring-2 ring-white animate-pulse" />
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/80 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-900">Activity & Alerts</h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-700">2 New</span>
+          {searchOpen && q.length > 0 && (
+            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-black/[0.08] shadow-lg p-2 z-50">
+              {searchResults.length > 0 ? (
+                <div className="space-y-0.5">
+                  {searchResults.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery('');
+                        router.push(item.href);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-black/[0.04] transition-colors cursor-pointer"
+                    >
+                      <span className="text-xs text-[#1C1C1C] truncate pr-2">{item.title}</span>
+                      <span className="text-[10px] text-black/40 shrink-0">{item.type}</span>
+                    </button>
+                  ))}
                 </div>
-                <button 
-                  onClick={() => router.push('/waitlist')} 
-                  className="text-[11px] font-bold text-orange-600 hover:text-orange-700 hover:underline cursor-pointer"
-                >
-                  View Waitlist
-                </button>
-              </div>
-
-              <div className="py-2 space-y-2 max-h-72 overflow-y-auto">
-                {notifications.map((item) => (
-                  <div key={item.id} className="p-3 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-slate-900">{item.title}</p>
-                      <span className="text-[10px] text-slate-400 shrink-0">{item.time}</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 text-center">
-                <Link href="/dashboard" className="text-xs font-bold text-slate-500 hover:text-slate-900">
-                  Dismiss all notifications
-                </Link>
-              </div>
+              ) : (
+                <p className="px-3 py-3 text-xs text-black/40 text-center">
+                  No matching records in project
+                </p>
+              )}
             </div>
           )}
         </div>
 
-        <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+        <button
+          type="button"
+          onClick={() => router.push('/settings')}
+          title="Platform Settings"
+          className="p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+        >
+          <Sun size={18} strokeWidth={1.6} />
+        </button>
 
-        {/* Profile Card & Dropdown */}
-        <div className="relative" ref={profileRef}>
-          <button
-            onClick={() => setShowProfileMenu(!showProfileMenu)}
-            className="flex items-center gap-3 p-1.5 pl-2.5 rounded-2xl hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer group"
-          >
-            <div className="text-right hidden sm:block">
-              <p className="text-xs font-bold text-slate-900 group-hover:text-orange-600 transition-colors">Admin Eventeev</p>
-              <p className="text-[10px] font-bold text-orange-600 uppercase tracking-wider">Super Admin</p>
-            </div>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-sm shadow-orange-500/30 ring-2 ring-orange-100">
-              AE
-            </div>
-            <ChevronDown size={14} className="text-slate-400 group-hover:text-slate-600 transition-transform duration-200" />
-          </button>
+        <button
+          type="button"
+          onClick={() => refreshData()}
+          title="Sync Live Data"
+          className="p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+        >
+          <History
+            size={18}
+            strokeWidth={1.6}
+            className={isRefreshing ? 'animate-spin' : ''}
+          />
+        </button>
 
-          {showProfileMenu && (
-            <div className="absolute right-0 mt-3 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/80 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
-                <p className="text-xs font-bold text-slate-900">Admin Eventeev</p>
-                <p className="text-[11px] text-slate-400 truncate">admin@eventeev.com</p>
-                <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 text-[10px] font-bold border border-orange-200/60">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                  Full System Privileges
-                </div>
-              </div>
-
-              <div className="space-y-0.5">
-                <Link
-                  href="/settings"
-                  onClick={() => setShowProfileMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
-                >
-                  <Settings size={15} className="text-slate-400" />
-                  Platform Settings
-                </Link>
-                <a
-                  href="https://eventeev.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <ExternalLink size={15} className="text-slate-400" />
-                    Visit Live Site
-                  </span>
-                  <ArrowUpRight size={12} className="text-slate-400" />
-                </a>
-              </div>
-
-              <div className="pt-1 mt-1 border-t border-slate-100">
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                >
-                  <LogOut size={15} />
-                  Sign Out
-                </button>
-              </div>
-            </div>
+        <button
+          type="button"
+          onClick={onToggleRightPanel}
+          title="Notifications"
+          className="relative p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+        >
+          <Bell size={18} strokeWidth={1.6} />
+          {waitlist.length > 0 && (
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#1C1C1C]" />
           )}
-        </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleRightPanel}
+          title="Toggle activity sidebar"
+          className="p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+        >
+          <PanelRight size={18} strokeWidth={1.6} />
+        </button>
       </div>
     </header>
   );
