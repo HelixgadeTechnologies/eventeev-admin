@@ -1,16 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {
-  Search,
-  UserPlus,
-  ShieldCheck,
-  Ban,
-  Loader2,
-  X,
-  CheckCircle2,
-  AlertCircle,
-  Globe,
+import { 
+  Search, 
+  UserPlus, 
+  ShieldCheck, 
+  Ban, 
+  Loader2, 
+  X, 
+  CheckCircle2, 
+  AlertCircle, 
+  Globe, 
   ChevronDown,
   Eye
 } from 'lucide-react';
@@ -45,7 +45,7 @@ export default function UserManagementPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRole, setSelectedRole] = useState('All Roles');
-
+  
   // Modal State
   const [isAddAdminOpen, setIsAddAdminOpen] = useState(false);
   const [newAdmin, setNewAdmin] = useState({ firstName: '', lastName: '', email: '', password: '' });
@@ -94,7 +94,7 @@ export default function UserManagementPage() {
   const handleStatusUpdate = async (id: string, currentStatus?: string, isBlocked?: boolean) => {
     const isCurrentlyActive = (currentStatus?.toLowerCase() === 'active' || isBlocked === false);
     const newStatus = isCurrentlyActive ? 'blocked' : 'active';
-
+    
     try {
       setActionLoading(`status-${id}`);
       await api.request(`/admin/users/${id}/status`, {
@@ -154,9 +154,9 @@ export default function UserManagementPage() {
 
   const filteredUsers = users.filter(user => {
     const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.name || "";
-    const matchesSearch = fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (user.country || "").toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = fullName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (user.country || "").toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = selectedRole === 'All Roles' || user.role.toLowerCase() === selectedRole.toLowerCase();
     return matchesSearch && matchesRole;
   });
@@ -169,12 +169,13 @@ export default function UserManagementPage() {
       {/* Notifications Toast */}
       <AnimatePresence>
         {(error || success) && (
-          <motion.div
+          <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-20 right-8 z-50 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-xs ${error ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-              }`}
+            className={`fixed top-20 right-8 z-50 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-xs ${
+              error ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            }`}
           >
             {error ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
             <span>{error || success}</span>
@@ -217,9 +218,9 @@ export default function UserManagementPage() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="relative w-full sm:max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-          <input
-            type="text"
-            placeholder="Search by name, email, country..."
+          <input 
+            type="text" 
+            placeholder="Search by name, email, country..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200/80 rounded-xl py-2 pl-9 pr-4 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40 text-xs font-medium text-slate-900 transition-all"
@@ -228,7 +229,7 @@ export default function UserManagementPage() {
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-initial">
-            <select
+            <select 
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
               className="w-full sm:w-auto appearance-none bg-slate-50 border border-slate-200/80 rounded-xl py-2 pl-3.5 pr-8 outline-none text-xs font-bold text-slate-700 cursor-pointer"
@@ -280,8 +281,9 @@ export default function UserManagementPage() {
                             {user.avatar ? (
                               <img src={user.avatar} alt={fullName} className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200" />
                             ) : (
-                              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-2xs ${isAdmin ? 'bg-gradient-to-tr from-orange-500 to-amber-500' : 'bg-gradient-to-tr from-slate-600 to-slate-800'
-                                }`}>
+                              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white shadow-2xs ${
+                                isAdmin ? 'bg-gradient-to-tr from-orange-500 to-amber-500' : 'bg-gradient-to-tr from-slate-600 to-slate-800'
+                              }`}>
                                 {fullName.charAt(0)}
                               </div>
                             )}
@@ -304,10 +306,11 @@ export default function UserManagementPage() {
                         </td>
 
                         <td className="px-6 py-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${isAdmin
-                              ? 'bg-orange-100 text-orange-700 border border-orange-200/70'
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                            isAdmin 
+                              ? 'bg-orange-100 text-orange-700 border border-orange-200/70' 
                               : 'bg-slate-100 text-slate-600 border border-slate-200/70'
-                            }`}>
+                          }`}>
                             {user.role}
                           </span>
                         </td>
@@ -320,10 +323,11 @@ export default function UserManagementPage() {
                         </td>
 
                         <td className="px-6 py-4 text-center">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 ${isBlocked
-                              ? 'bg-rose-50 text-rose-700 border border-rose-200/60'
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 ${
+                            isBlocked 
+                              ? 'bg-rose-50 text-rose-700 border border-rose-200/60' 
                               : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                            }`}>
+                          }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${isBlocked ? 'bg-rose-500' : 'bg-emerald-500'}`} />
                             {isBlocked ? 'Blocked' : 'Active'}
                           </span>
@@ -342,7 +346,7 @@ export default function UserManagementPage() {
                               </Link>
                             )}
 
-                            <button
+                            <button 
                               disabled={actionLoading === `role-${userId}`}
                               onClick={() => handleRoleUpdate(userId, user.role)}
                               title={isAdmin ? "Demote to User" : "Promote to Admin"}
@@ -356,14 +360,15 @@ export default function UserManagementPage() {
                               <span>{isAdmin ? 'Demote' : 'Make Admin'}</span>
                             </button>
 
-                            <button
+                            <button 
                               disabled={actionLoading === `status-${userId}`}
                               onClick={() => handleStatusUpdate(userId, user.status, user.isBlocked)}
                               title={isBlocked ? "Unblock user" : "Block user"}
-                              className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${isBlocked
-                                  ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'
+                              className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                                isBlocked 
+                                  ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' 
                                   : 'bg-slate-100 text-slate-500 hover:bg-rose-50 hover:text-rose-600 border-transparent hover:border-rose-200'
-                                }`}
+                              }`}
                             >
                               {actionLoading === `status-${userId}` ? (
                                 <Loader2 size={13} className="animate-spin text-rose-500" />
@@ -393,7 +398,7 @@ export default function UserManagementPage() {
       <AnimatePresence>
         {isAddAdminOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-            <motion.div
+            <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
@@ -404,7 +409,7 @@ export default function UserManagementPage() {
                   <h3 className="text-lg font-black text-slate-900 tracking-tight">Provision Administrator</h3>
                   <p className="text-xs text-slate-400 font-medium">Grant elevated console privileges</p>
                 </div>
-                <button
+                <button 
                   onClick={() => setIsAddAdminOpen(false)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100"
                 >
@@ -416,9 +421,9 @@ export default function UserManagementPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">First Name</label>
-                    <input
+                    <input 
                       required
-                      type="text"
+                      type="text" 
                       value={newAdmin.firstName}
                       onChange={(e) => setNewAdmin({ ...newAdmin, firstName: e.target.value })}
                       placeholder="Jane"
@@ -427,9 +432,9 @@ export default function UserManagementPage() {
                   </div>
                   <div>
                     <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Last Name</label>
-                    <input
+                    <input 
                       required
-                      type="text"
+                      type="text" 
                       value={newAdmin.lastName}
                       onChange={(e) => setNewAdmin({ ...newAdmin, lastName: e.target.value })}
                       placeholder="Doe"
@@ -440,9 +445,9 @@ export default function UserManagementPage() {
 
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Email Address</label>
-                  <input
+                  <input 
                     required
-                    type="email"
+                    type="email" 
                     value={newAdmin.email}
                     onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
                     placeholder="admin@eventeev.com"
@@ -452,9 +457,9 @@ export default function UserManagementPage() {
 
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Security Password</label>
-                  <input
+                  <input 
                     required
-                    type="password"
+                    type="password" 
                     value={newAdmin.password}
                     onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
                     placeholder="••••••••••••"
@@ -463,14 +468,14 @@ export default function UserManagementPage() {
                 </div>
 
                 <div className="pt-3 flex items-center justify-end gap-2">
-                  <button
+                  <button 
                     type="button"
                     onClick={() => setIsAddAdminOpen(false)}
                     className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
                   >
                     Cancel
                   </button>
-                  <button
+                  <button 
                     type="submit"
                     disabled={isLoading}
                     className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
