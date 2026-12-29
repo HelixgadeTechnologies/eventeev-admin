@@ -184,12 +184,13 @@ export default function RightPanel({
     const fullName =
       `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email.split('@')[0];
     const key = u.email || fullName;
+    const uid = u._id || u.id;
     if (!contactMap.has(key)) {
       contactMap.set(key, {
-        id: u._id || u.id || key,
+        id: uid || key,
         name: fullName,
         avatar: u.avatar,
-        href: '/users',
+        href: uid ? `/users/${uid}` : '/users',
       });
     }
   });
@@ -202,7 +203,7 @@ export default function RightPanel({
         contactMap.set(key, {
           id: e.owner._id || key,
           name: fullName,
-          href: '/users',
+          href: e.owner._id ? `/users/${e.owner._id}` : '/users',
         });
       }
     }

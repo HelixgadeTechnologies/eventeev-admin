@@ -74,9 +74,8 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[212px] bg-white border-r border-black/[0.08] flex flex-col justify-between py-5 px-4 transition-transform duration-200 ease-out select-none ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}`}
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[212px] bg-white border-r border-black/[0.08] flex flex-col justify-between py-5 px-4 transition-transform duration-200 ease-out select-none ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          } ${collapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0'}`}
       >
         <div className="space-y-6 overflow-y-auto pr-0.5">
           {/* Top Brand / Admin Profile */}
@@ -113,18 +112,16 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
               <button
                 type="button"
                 onClick={() => setQuickTab('favorites')}
-                className={`text-sm transition-colors cursor-pointer ${
-                  quickTab === 'favorites' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
-                }`}
+                className={`text-sm transition-colors cursor-pointer ${quickTab === 'favorites' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
+                  }`}
               >
                 Favorites
               </button>
               <button
                 type="button"
                 onClick={() => setQuickTab('recently')}
-                className={`text-sm transition-colors cursor-pointer ${
-                  quickTab === 'recently' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
-                }`}
+                className={`text-sm transition-colors cursor-pointer ${quickTab === 'recently' ? 'text-black/40' : 'text-black/20 hover:text-black/40'
+                  }`}
               >
                 Recently
               </button>
@@ -133,13 +130,13 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
             <div className="space-y-0.5">
               {(quickTab === 'favorites'
                 ? [
-                    { label: 'Overview', href: '/dashboard' },
-                    { label: 'Events', href: '/events' },
-                  ]
+                  { label: 'Overview', href: '/dashboard' },
+                  { label: 'Events', href: '/events' },
+                ]
                 : [
-                    { label: 'Waitlist', href: '/waitlist' },
-                    { label: 'Games', href: '/games' },
-                  ]
+                  { label: 'Waitlist', href: '/waitlist' },
+                  { label: 'Games', href: '/games' },
+                ]
               ).map((item) => (
                 <Link
                   key={item.href + item.label}
@@ -168,11 +165,10 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
-                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${
-                    isActive
+                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${isActive
                       ? 'bg-black/[0.04] text-[#1C1C1C]'
                       : 'text-[#1C1C1C] hover:bg-black/[0.03]'
-                  }`}
+                    }`}
                 >
                   {isActive && (
                     <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />
@@ -208,17 +204,18 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
               {userMenuExpanded && (
                 <div className="mt-0.5 space-y-0.5">
                   {userDirectorySubItems.map((sub) => {
-                    const isSubActive = pathname === sub.href;
+                    const isSubActive =
+                      pathname === sub.href ||
+                      (sub.href === '/users' && pathname.startsWith('/users/'));
                     return (
                       <Link
                         key={sub.label}
                         href={sub.href}
                         onClick={onClose}
-                        className={`block pl-11 pr-3 py-1.5 rounded-xl text-sm transition-colors ${
-                          isSubActive
+                        className={`block pl-11 pr-3 py-1.5 rounded-xl text-sm transition-colors ${isSubActive
                             ? 'bg-black/[0.04] text-[#1C1C1C] font-medium'
                             : 'text-[#1C1C1C] hover:bg-black/[0.03]'
-                        }`}
+                          }`}
                       >
                         {sub.label}
                       </Link>
@@ -236,11 +233,10 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                   key={item.label}
                   href={item.href}
                   onClick={onClose}
-                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${
-                    isActive
+                  className={`relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-sm transition-colors ${isActive
                       ? 'bg-black/[0.04] text-[#1C1C1C]'
                       : 'text-[#1C1C1C] hover:bg-black/[0.03]'
-                  }`}
+                    }`}
                 >
                   {isActive && (
                     <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />

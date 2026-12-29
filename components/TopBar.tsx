@@ -69,54 +69,56 @@ export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopB
     routeMeta[pathname] ||
     (pathname.startsWith('/events/')
       ? { section: 'Events', label: 'Event Details' }
-      : { section: 'Dashboards', label: 'Overview' });
+      : pathname.startsWith('/users/')
+        ? { section: 'Users', label: 'User Details' }
+        : { section: 'Dashboards', label: 'Overview' });
 
   const q = searchQuery.trim().toLowerCase();
   const searchResults = q
     ? [
-        ...events
-          .filter((e) => e.title?.toLowerCase().includes(q) || e.category?.toLowerCase().includes(q))
-          .slice(0, 3)
-          .map((e) => ({
-            id: `evt-${e._id || e.id}`,
-            title: e.title,
-            type: 'Event',
-            href: `/events/${e._id || e.id}`,
-          })),
-        ...users
-          .filter((u) => {
-            const name = `${u.firstName || ''} ${u.lastName || ''} ${u.name || ''}`.toLowerCase();
-            return name.includes(q) || u.email?.toLowerCase().includes(q);
-          })
-          .slice(0, 3)
-          .map((u) => ({
-            id: `usr-${u._id || u.id || u.email}`,
-            title: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email,
-            type: 'User',
-            href: '/users',
-          })),
-        ...waitlist
-          .filter((w) => {
-            const name = `${w.firstName || ''} ${w.lastName || ''} ${w.name || ''}`.toLowerCase();
-            return name.includes(q) || w.email?.toLowerCase().includes(q);
-          })
-          .slice(0, 2)
-          .map((w) => ({
-            id: `wl-${w._id || w.id || w.email}`,
-            title: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.name || w.email,
-            type: 'Waitlist',
-            href: '/waitlist',
-          })),
-        ...quizzes
-          .filter((qz) => qz.title?.toLowerCase().includes(q))
-          .slice(0, 2)
-          .map((qz) => ({
-            id: `qz-${qz._id}`,
-            title: qz.title,
-            type: 'Quiz',
-            href: '/games',
-          })),
-      ]
+      ...events
+        .filter((e) => e.title?.toLowerCase().includes(q) || e.category?.toLowerCase().includes(q))
+        .slice(0, 3)
+        .map((e) => ({
+          id: `evt-${e._id || e.id}`,
+          title: e.title,
+          type: 'Event',
+          href: `/events/${e._id || e.id}`,
+        })),
+      ...users
+        .filter((u) => {
+          const name = `${u.firstName || ''} ${u.lastName || ''} ${u.name || ''}`.toLowerCase();
+          return name.includes(q) || u.email?.toLowerCase().includes(q);
+        })
+        .slice(0, 3)
+        .map((u) => ({
+          id: `usr-${u._id || u.id || u.email}`,
+          title: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email,
+          type: 'User',
+          href: u._id || u.id ? `/users/${u._id || u.id}` : '/users',
+        })),
+      ...waitlist
+        .filter((w) => {
+          const name = `${w.firstName || ''} ${w.lastName || ''} ${w.name || ''}`.toLowerCase();
+          return name.includes(q) || w.email?.toLowerCase().includes(q);
+        })
+        .slice(0, 2)
+        .map((w) => ({
+          id: `wl-${w._id || w.id || w.email}`,
+          title: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.name || w.email,
+          type: 'Waitlist',
+          href: '/waitlist',
+        })),
+      ...quizzes
+        .filter((qz) => qz.title?.toLowerCase().includes(q))
+        .slice(0, 2)
+        .map((qz) => ({
+          id: `qz-${qz._id}`,
+          title: qz.title,
+          type: 'Quiz',
+          href: '/games',
+        })),
+    ]
     : [];
 
   return (
