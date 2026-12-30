@@ -30,11 +30,11 @@ function formatRelativeDate(dateStr?: string, fallback = 'Today, 11:59 AM'): str
 }
 
 const AVATAR_TONES = [
-  'bg-[#EDEEFC] text-[#1C1C1C]',
+  'bg-[#FFF1E6] text-orange-700',
   'bg-[#E6F1FD] text-[#1C1C1C]',
+  'bg-[#EDEEFC] text-[#1C1C1C]',
+  'bg-[#FFF1E6] text-orange-700',
   'bg-[#E2F5EA] text-[#1C1C1C]',
-  'bg-[#FDECE6] text-[#1C1C1C]',
-  'bg-[#F2ECF9] text-[#1C1C1C]',
   'bg-[#EAF2F8] text-[#1C1C1C]',
 ];
 
@@ -58,7 +58,7 @@ export default function RightPanel({
     {
       id: 'notif-waitlist',
       icon: Bug,
-      iconBg: 'bg-[#E3F5FF]',
+      iconBg: 'bg-[#FFF1E6] text-orange-600',
       title:
         waitlist.length > 0
           ? `${waitlist.length} waitlist applicants awaiting review.`
@@ -79,7 +79,7 @@ export default function RightPanel({
     {
       id: 'notif-tickets',
       icon: Ticket,
-      iconBg: 'bg-[#E3F5FF]',
+      iconBg: 'bg-[#FFF1E6] text-orange-600',
       title: `${verifiedTickets} tickets verified ($${grossAmount.toLocaleString()}).`,
       time: '12 hours ago',
       href: '/revenue',
@@ -257,7 +257,7 @@ export default function RightPanel({
               <h3 className="text-sm font-semibold text-[#1C1C1C]">Notifications</h3>
               <Link
                 href="/notifications"
-                className="text-[11px] text-black/40 hover:text-[#1C1C1C] transition-colors"
+                className="text-[11px] text-orange-600 hover:text-orange-700 font-medium transition-colors"
               >
                 All
               </Link>
@@ -274,10 +274,10 @@ export default function RightPanel({
                     <div
                       className={`w-6 h-6 rounded-lg ${item.iconBg} flex items-center justify-center shrink-0 mt-0.5`}
                     >
-                      <Icon size={13} strokeWidth={1.75} className="text-[#1C1C1C]" />
+                      <Icon size={13} strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-normal text-[#1C1C1C] truncate group-hover:underline">
+                      <p className="text-xs font-normal text-[#1C1C1C] truncate group-hover:text-orange-600 transition-colors">
                         {item.title}
                       </p>
                       <p className="text-[11px] text-black/40 mt-0.5">{item.time}</p>
@@ -332,7 +332,10 @@ export default function RightPanel({
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-[#1C1C1C]">Contacts</h3>
               {contacts.length > 0 && (
-                <Link href="/users" className="text-[11px] text-black/40 hover:text-[#1C1C1C]">
+                <Link
+                  href="/users"
+                  className="text-[11px] text-orange-600 hover:text-orange-700 font-medium"
+                >
                   All
                 </Link>
               )}

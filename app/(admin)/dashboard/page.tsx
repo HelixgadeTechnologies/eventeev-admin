@@ -28,15 +28,15 @@ type PeriodOption = 'Today' | 'This Week' | 'This Month' | 'All Time';
 type TrendTab = 'users' | 'events' | 'revenue';
 
 const BAR_PALETTE = [
+  '#F97316',
+  '#38BDF8',
   '#95A4FC',
+  '#FB923C',
   '#6BE6D3',
   '#1C1C1C',
-  '#38BDF8',
-  '#B4A7F5',
-  '#7AD98C',
 ];
 
-const DONUT_PALETTE = ['#1C1C1C', '#81E6A8', '#38BDF8', '#A8B8F8'];
+const DONUT_PALETTE = ['#F97316', '#1C1C1C', '#38BDF8', '#81E6A8'];
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -77,18 +77,20 @@ export default function DashboardPage() {
     return events.length || stats?.events?.total || 0;
   }, [events, stats, period]);
 
-  const waitlistCount = useMemo(() => {
-    if (period !== 'All Time' && waitlist.some((w) => w.createdAt || w.signUpDate)) {
-      const count = waitlist.filter((w) => isWithinPeriod(w.createdAt || w.signUpDate, period)).length;
-      if (count > 0) return count;
-    }
-    return waitlist.length;
-  }, [waitlist, period]);
-
   const totalAttendees = stats?.attendees?.total ?? revenue?.verifiedTickets ?? 0;
   const grossRevenue = revenue?.totalAmount ?? 0;
   const potentialRevenue = stats?.revenue?.potential ?? 0;
   const verifiedTickets = revenue?.verifiedTickets ?? 0;
+
+  const platformCommission = useMemo(() => {
+    if (period !== 'All Time' && events.some((e) => (e.total_revenue || 0) > 0)) {
+      const periodRev = events
+        .filter((e) => isWithinPeriod(e.createdAt || e.startDate, period))
+        .reduce((sum, e) => sum + (e.total_revenue || 0), 0);
+      if (periodRev > 0) return Math.round(periodRev * 0.05);
+    }
+    return Math.round(grossRevenue * 0.05);
+  }, [events, grossRevenue, period]);
 
   // Dynamic percentage indicators computed from real project ratios
   const verifiedUserPct = useMemo(() => {
@@ -112,14 +114,6 @@ export default function DashboardPage() {
     }
     return '+11.11%';
   }, [events]);
-
-  const waitlistConversionPct = useMemo(() => {
-    const base = totalUsers + waitlistCount;
-    if (base > 0) {
-      return `+${((waitlistCount / base) * 100).toFixed(2)}%`;
-    }
-    return '+15.03%';
-  }, [totalUsers, waitlistCount]);
 
   const ticketCheckinPct = useMemo(() => {
     if (totalAttendees > 0 && verifiedTickets > 0) {
@@ -198,9 +192,9 @@ export default function DashboardPage() {
           : 0;
         const cumulativeWaitlist = waitlist.some((w) => w.createdAt || w.signUpDate)
           ? waitlist.filter((w) => {
-              const raw = w.createdAt || w.signUpDate;
-              return raw && new Date(raw).getTime() <= slotEnd;
-            }).length
+            const raw = w.createdAt || w.signUpDate;
+            return raw && new Date(raw).getTime() <= slotEnd;
+          }).length
           : 0;
 
         return {
@@ -219,9 +213,9 @@ export default function DashboardPage() {
       if (activeTrendTab === 'events') {
         const cumulativeEvents = hasRealEventDates
           ? events.filter((e) => {
-              const raw = e.startDate || e.createdAt;
-              return raw && new Date(raw).getTime() <= slotEnd;
-            }).length
+            const raw = e.startDate || e.createdAt;
+            return raw && new Date(raw).getTime() <= slotEnd;
+          }).length
           : 0;
 
         return {
@@ -237,11 +231,11 @@ export default function DashboardPage() {
       // Revenue tab
       const cumulativeEventRev = hasRealEventDates
         ? events
-            .filter((e) => {
-              const raw = e.startDate || e.createdAt;
-              return raw && new Date(raw).getTime() <= slotEnd;
-            })
-            .reduce((acc, e) => acc + (e.total_revenue || 0), 0)
+          .filter((e) => {
+            const raw = e.startDate || e.createdAt;
+            return raw && new Date(raw).getTime() <= slotEnd;
+          })
+          .reduce((acc, e) => acc + (e.total_revenue || 0), 0)
         : 0;
 
       return {
@@ -331,12 +325,12 @@ export default function DashboardPage() {
         cleaned.toLowerCase() === 'us' || cleaned.toLowerCase() === 'usa'
           ? 'United States'
           : cleaned.toLowerCase() === 'ng'
-          ? 'Nigeria'
-          : cleaned.toLowerCase() === 'id'
-          ? 'Indonesia'
-          : cleaned.toLowerCase() === 'uk'
-          ? 'United Kingdom'
-          : cleaned.split(',').pop()?.trim() || cleaned;
+            ? 'Nigeria'
+            : cleaned.toLowerCase() === 'id'
+              ? 'Indonesia'
+              : cleaned.toLowerCase() === 'uk'
+                ? 'United Kingdom'
+                : cleaned.split(',').pop()?.trim() || cleaned;
       locMap.set(normalized, (locMap.get(normalized) || 0) + 1);
     };
 
@@ -439,7 +433,8 @@ export default function DashboardPage() {
       value: totalUsers.toLocaleString(),
       change: verifiedUserPct,
       isUp: !verifiedUserPct.startsWith('-'),
-      bg: 'bg-[#EDEEFC]',
+      bg: 'bg-[#FFF1E6]',
+      accentText: 'text-orange-600',
       href: '/users',
     },
     {
@@ -448,22 +443,25 @@ export default function DashboardPage() {
       change: activeEventsPct,
       isUp: !activeEventsPct.startsWith('-'),
       bg: 'bg-[#E6F1FD]',
+      accentText: 'text-[#1C1C1C]',
       href: '/events',
     },
     {
-      label: 'Waitlist',
-      value: waitlistCount.toLocaleString(),
-      change: waitlistConversionPct,
+      label: 'Platform Commission',
+      value: `$${platformCommission.toLocaleString()}`,
+      change: '+5.00%',
       isUp: true,
-      bg: 'bg-[#EDEEFC]',
-      href: '/waitlist',
+      bg: 'bg-[#FFF1E6]',
+      accentText: 'text-orange-600',
+      href: '/revenue',
     },
     {
       label: 'Attendees',
       value: totalAttendees.toLocaleString(),
       change: ticketCheckinPct,
       isUp: true,
-      bg: 'bg-[#E6F1FD]',
+      bg: 'bg-[#EDEEFC]',
+      accentText: 'text-[#1C1C1C]',
       href: '/revenue',
     },
   ];
@@ -472,16 +470,19 @@ export default function DashboardPage() {
     <div className="space-y-7 pb-10">
       {/* Top Section Heading + Timeframe Filter */}
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-[#1C1C1C]">Overview</h2>
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-orange-500" />
+          <h2 className="text-sm font-semibold text-[#1C1C1C]">Overview</h2>
+        </div>
 
         <div className="relative">
           <button
             type="button"
             onClick={() => setPeriodMenuOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FFF1E6] text-orange-700 hover:bg-orange-100/80 transition-colors cursor-pointer"
           >
             <span>{period === 'All Time' ? 'Today' : period}</span>
-            <ChevronDown size={14} strokeWidth={1.6} className="text-black/40" />
+            <ChevronDown size={14} strokeWidth={1.75} className="text-orange-500" />
           </button>
 
           {periodMenuOpen && (
@@ -494,10 +495,9 @@ export default function DashboardPage() {
                     setPeriod(opt);
                     setPeriodMenuOpen(false);
                   }}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                    period === opt
-                      ? 'bg-black/[0.05] text-[#1C1C1C] font-medium'
-                      : 'text-black/60 hover:bg-black/[0.03] hover:text-[#1C1C1C]'
+                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${period === opt
+                        ? 'bg-[#FFF1E6] text-orange-700 font-medium'
+                        : 'text-black/60 hover:bg-black/[0.03] hover:text-[#1C1C1C]'
                   }`}
                 >
                   {opt}
@@ -514,62 +514,63 @@ export default function DashboardPage() {
           <div
             key={card.label}
             onClick={() => router.push(card.href)}
-            className={`${card.bg} rounded-2xl p-6 transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer`}
+            className={`${card.bg} rounded-2xl p-6 transition-all duration-150 hover:-translate-y-0.5 hover:ring-1 hover:ring-orange-500/25 cursor-pointer group`}
           >
-            <p className="text-xs font-normal text-[#1C1C1C] mb-3">{card.label}</p>
+            <p className="text-xs font-medium text-[#1C1C1C] mb-3 group-hover:text-orange-600 transition-colors">
+              {card.label}
+            </p>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-2xl font-semibold tracking-tight text-[#1C1C1C] tabular-nums">
-                {card.value}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs font-normal text-[#1C1C1C] tabular-nums">
-                <span>{card.change}</span>
-                {card.isUp ? (
-                  <TrendingUp size={13} strokeWidth={1.75} />
-                ) : (
-                  <TrendingDown size={13} strokeWidth={1.75} />
-                )}
-              </span>
+                <span
+                  className={`text-2xl font-semibold tracking-tight ${card.accentText} tabular-nums`}
+                >
+                  {card.value}
+                </span>
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-medium ${card.accentText} tabular-nums`}
+                  >
+                    <span>{card.change}</span>
+                    {card.isUp ? (
+                      <TrendingUp size={13} strokeWidth={1.75} />
+                    ) : (
+                      <TrendingDown size={13} strokeWidth={1.75} />
+                    )}
+                  </span>
+                </div>
             </div>
-          </div>
         ))}
-      </div>
+          </div>
 
-      {/* Row 2: Main Line Chart (3 cols) + Segmented Horizontal Bars (1 col) */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-5">
-        {/* Dual Smooth Line Chart */}
-        <div className="xl:col-span-3 bg-[#F7F9FB] rounded-2xl p-6">
+      {/* Row 2: Main Line Chart (3 cols) + Segmented Horizontal Bars (1 col) */ }
+          < div className = "grid grid-cols-1 xl:grid-cols-4 gap-5" >
+          {/* Dual Smooth Line Chart */ }
+          < div className = "xl:col-span-3 bg-[#F7F9FB] rounded-2xl p-6" >
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6">
-            <div className="flex items-center gap-4 text-sm">
-              <button
-                type="button"
-                onClick={() => setActiveTrendTab('users')}
-                className={`transition-colors cursor-pointer ${
-                  activeTrendTab === 'users'
-                    ? 'font-semibold text-[#1C1C1C]'
-                    : 'font-normal text-black/40 hover:text-black/70'
-                }`}
+              <div className="flex items-center gap-2 text-xs sm:text-sm">
+                <button
+                  type="button"
+                  onClick={() => setActiveTrendTab('users')}
+                          ? 'bg-orange-600 text-white font-medium'
+                          : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                      }`}
               >
                 Total Users
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTrendTab('events')}
-                className={`transition-colors cursor-pointer ${
-                  activeTrendTab === 'events'
-                    ? 'font-semibold text-[#1C1C1C]'
-                    : 'font-normal text-black/40 hover:text-black/70'
-                }`}
-              >
-                Total Events
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTrendTab('revenue')}
-                className={`transition-colors cursor-pointer ${
-                  activeTrendTab === 'revenue'
-                    ? 'font-semibold text-[#1C1C1C]'
-                    : 'font-normal text-black/40 hover:text-black/70'
-                }`}
+                className = {`px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${activeTrendTab === 'events'
+                        ? 'bg-orange-600 text-white font-medium'
+                        : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                    }`}
+                >
+                  Total Events
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTrendTab('revenue')}
+                          ? 'bg-orange-600 text-white font-medium'
+                          : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                      }`}
               >
                 Revenue Status
               </button>
@@ -579,7 +580,7 @@ export default function DashboardPage() {
 
             <div className="flex items-center gap-5 text-xs text-[#1C1C1C]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1C1C1C]" />
+                <span className="w-2 h-2 rounded-full bg-orange-500" />
                 <span>
                   {activeTrendTab === 'users'
                     ? 'Registered'
@@ -589,7 +590,7 @@ export default function DashboardPage() {
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A8C5DA]" />
+                <span className="w-2 h-2 rounded-full bg-[#1C1C1C]" />
                 <span>
                   {activeTrendTab === 'users'
                     ? 'With Waitlist'
@@ -605,9 +606,9 @@ export default function DashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="snowDarkFade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1C1C1C" stopOpacity={0.07} />
-                    <stop offset="100%" stopColor="#1C1C1C" stopOpacity={0} />
+                  <linearGradient id="eventeevOrangeFade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#F97316" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="#F97316" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis
@@ -624,7 +625,7 @@ export default function DashboardPage() {
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(val: number) => {
-                    if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}K`;
+                    if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)} K`;
                     return String(val);
                   }}
                 />
@@ -650,7 +651,8 @@ export default function DashboardPage() {
                       ? 'Attendees'
                       : 'Projected'
                   }
-                  stroke="#A8C5DA"
+                  stroke="#1C1C1C"
+                  strokeOpacity={0.35}
                   strokeWidth={1.5}
                   strokeDasharray="4 4"
                   fill="none"
@@ -666,11 +668,11 @@ export default function DashboardPage() {
                       ? 'Events'
                       : 'Realized'
                   }
-                  stroke="#1C1C1C"
-                  strokeWidth={1.75}
-                  fill="url(#snowDarkFade)"
+                  stroke="#F97316"
+                  strokeWidth={2.25}
+                  fill="url(#eventeevOrangeFade)"
                   dot={false}
-                  activeDot={{ r: 4, fill: '#1C1C1C', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  activeDot={{ r: 4.5, fill: '#F97316', stroke: '#FFFFFF', strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -693,179 +695,179 @@ export default function DashboardPage() {
                   <div
                     key={item.name}
                     title={`${item.name}: ${item.count}`}
-                    className="flex items-center justify-between gap-3"
-                  >
-                    <span className="text-xs font-normal text-[#1C1C1C] truncate max-w-[110px]">
-                      {item.name}
-                    </span>
+                            className="flex items-center justify-between gap-3"
+                          >
+                            <span className="text-xs font-normal text-[#1C1C1C] truncate max-w-[110px]">
+                              {item.name}
+                            </span>
 
-                    <div className="flex items-center gap-1 w-24 shrink-0">
-                      <span
-                        className="h-[3px] rounded-full bg-[#1C1C1C]"
-                        style={{ width: `${seg1}px` }}
-                      />
-                      <span
-                        className="h-[3px] rounded-full bg-black/35"
-                        style={{ width: `${seg2}px` }}
-                      />
-                      <span
-                        className="h-[3px] rounded-full bg-black/10"
-                        style={{ width: `${seg3}px` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                            <div className="flex items-center gap-1 w-24 shrink-0">
+                              <span
+                                className="h-[4px] rounded-full bg-orange-500"
+                                style={{ width: `${seg1}px` }}
+                              />
+                              <span
+                                className="h-[4px] rounded-full bg-orange-300"
+                                style={{ width: `${seg2}px` }}
+                              />
+                              <span
+                                className="h-[4px] rounded-full bg-orange-200/60"
+                                style={{ width: `${seg3}px` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
           </div>
         </div>
       </div>
+    </div>
 
-      {/* Row 3: Rounded Vertical Bars (Left) + Donut Location Chart (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Left: Activity by Module */}
-        <div className="bg-[#F7F9FB] rounded-2xl p-6">
-          <h3 className="text-sm font-semibold text-[#1C1C1C] mb-5">Records by Module</h3>
+      {/* Row 3: Rounded Vertical Bars (Left) + Donut Location Chart (Right) */ }
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    {/* Left: Activity by Module */}
+    <div className="bg-[#F7F9FB] rounded-2xl p-6">
+      <h3 className="text-sm font-semibold text-[#1C1C1C] mb-5">Records by Module</h3>
 
-          <div className="h-[220px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={moduleBarData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <XAxis
-                  dataKey="name"
-                  stroke="rgba(28,28,28,0.35)"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                  dy={6}
-                />
-                <YAxis
-                  stroke="rgba(28,28,28,0.35)"
-                  fontSize={12}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: 'rgba(28,28,28,0.03)', radius: 8 }}
-                  contentStyle={{
-                    backgroundColor: '#1C1C1C',
-                    border: 'none',
-                    borderRadius: '10px',
-                    color: '#FFFFFF',
-                    fontSize: '12px',
-                    padding: '6px 10px',
-                  }}
-                  itemStyle={{ color: '#FFFFFF' }}
-                />
-                <Bar dataKey="value" name="Count" radius={[8, 8, 8, 8]} barSize={28}>
-                  {moduleBarData.map((entry, idx) => (
-                    <Cell key={entry.name} fill={BAR_PALETTE[idx % BAR_PALETTE.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Right: Audience by Location Donut */}
-        <div className="bg-[#F7F9FB] rounded-2xl p-6">
-          <h3 className="text-sm font-semibold text-[#1C1C1C] mb-5">Audience by Location</h3>
-
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 h-[220px]">
-            <div className="w-44 h-44 shrink-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={locationDistribution}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={44}
-                    outerRadius={72}
-                    paddingAngle={3}
-                    cornerRadius={5}
-                    stroke="none"
-                  >
-                    {locationDistribution.map((entry, index) => (
-                      <Cell
-                        key={entry.name}
-                        fill={DONUT_PALETTE[index % DONUT_PALETTE.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1C1C1C',
-                      border: 'none',
-                      borderRadius: '10px',
-                      color: '#FFFFFF',
-                      fontSize: '12px',
-                      padding: '6px 10px',
-                    }}
-                    itemStyle={{ color: '#FFFFFF' }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="flex-1 w-full max-w-xs space-y-3">
-              {locationDistribution.map((item, idx) => (
-                <div
-                  key={item.name}
-                  className="flex items-center justify-between text-xs text-[#1C1C1C]"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: DONUT_PALETTE[idx % DONUT_PALETTE.length],
-                      }}
-                    />
-                    <span className="truncate">{item.name}</span>
-                  </div>
-                  <span className="tabular-nums text-[#1C1C1C] ml-3">{item.pct}%</span>
-                </div>
+      <div className="h-[220px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={moduleBarData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+            <XAxis
+              dataKey="name"
+              stroke="rgba(28,28,28,0.35)"
+              fontSize={12}
+              tickLine={false}
+              axisLine={false}
+              dy={6}
+            />
+            <YAxis
+              stroke="rgba(28,28,28,0.35)"
+              fontSize={12}
+              tickLine={false}
+              axisLine={false}
+            />
+            <Tooltip
+              cursor={{ fill: 'rgba(28,28,28,0.03)', radius: 8 }}
+              contentStyle={{
+                backgroundColor: '#1C1C1C',
+                border: 'none',
+                borderRadius: '10px',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                padding: '6px 10px',
+              }}
+              itemStyle={{ color: '#FFFFFF' }}
+            />
+            <Bar dataKey="value" name="Count" radius={[8, 8, 8, 8]} barSize={28}>
+              {moduleBarData.map((entry, idx) => (
+                <Cell key={entry.name} fill={BAR_PALETTE[idx % BAR_PALETTE.length]} />
               ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+
+    {/* Right: Audience by Location Donut */}
+    <div className="bg-[#F7F9FB] rounded-2xl p-6">
+      <h3 className="text-sm font-semibold text-[#1C1C1C] mb-5">Audience by Location</h3>
+
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 h-[220px]">
+        <div className="w-44 h-44 shrink-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={locationDistribution}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={44}
+                outerRadius={72}
+                paddingAngle={3}
+                cornerRadius={5}
+                stroke="none"
+              >
+                {locationDistribution.map((entry, index) => (
+                  <Cell
+                    key={entry.name}
+                    fill={DONUT_PALETTE[index % DONUT_PALETTE.length]}
+                  />
+                ))}
+              </Pie>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#1C1C1C',
+                  border: 'none',
+                  borderRadius: '10px',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  padding: '6px 10px',
+                }}
+                itemStyle={{ color: '#FFFFFF' }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="flex-1 w-full max-w-xs space-y-3">
+          {locationDistribution.map((item, idx) => (
+            <div
+              key={item.name}
+              className="flex items-center justify-between text-xs text-[#1C1C1C]"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: DONUT_PALETTE[idx % DONUT_PALETTE.length],
+                  }}
+                />
+                <span className="truncate">{item.name}</span>
+              </div>
+              <span className="tabular-nums text-[#1C1C1C] ml-3">{item.pct}%</span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
+    </div>
+  </div>
 
-      {/* Row 4: Full-Width Bottom Bar Chart (Event Revenue & Ticketing) */}
-      <div className="bg-[#F7F9FB] rounded-2xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3">
-            <h3 className="text-sm font-semibold text-[#1C1C1C]">Revenue & Ticketing</h3>
-            <span className="text-xs text-black/40">
+  {/* Row 4: Full-Width Bottom Bar Chart (Event Revenue & Ticketing) */ }
+  <div className="bg-[#F7F9FB] rounded-2xl p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-3 flex-wrap">
+          <h3 className="text-sm font-semibold text-[#1C1C1C]">Revenue & Ticketing</h3>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFF1E6] text-orange-700">
               ${grossRevenue.toLocaleString()} realized • ${(potentialRevenue / 1000).toFixed(1)}K potential
             </span>
-          </div>
+        </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2 text-xs">
             <button
               type="button"
               onClick={() => setEventMetric('revenue')}
-              className={`cursor-pointer transition-colors ${
-                activeBottomKey === 'revenue'
-                  ? 'font-semibold text-[#1C1C1C]'
-                  : 'text-black/40 hover:text-[#1C1C1C]'
-              }`}
+                      ? 'bg-orange-600 text-white font-medium'
+                      : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                  }`}
             >
               Revenue ($)
             </button>
             <button
               type="button"
               onClick={() => setEventMetric('tickets')}
-              className={`cursor-pointer transition-colors ${
-                activeBottomKey === 'tickets'
-                  ? 'font-semibold text-[#1C1C1C]'
-                  : 'text-black/40 hover:text-[#1C1C1C]'
-              }`}
+              className = {`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${activeBottomKey === 'tickets'
+                    ? 'bg-orange-600 text-white font-medium'
+                    : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                }`}
             >
               Tickets
             </button>
             <span className="text-black/15">|</span>
-            <Link href="/events" className="text-black/40 hover:text-[#1C1C1C] transition-colors">
-              All Events
-            </Link>
+              <Link
+                href="/events"
+                className="text-orange-600 hover:text-orange-700 font-medium transition-colors"
+              >
+                All Events →
+              </Link>
           </div>
         </div>
 
@@ -921,5 +923,5 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
-  );
+    );
 }
