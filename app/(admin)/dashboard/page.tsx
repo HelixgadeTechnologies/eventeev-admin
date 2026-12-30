@@ -540,37 +540,42 @@ export default function DashboardPage() {
         ))}
           </div>
 
-      {/* Row 2: Main Line Chart (3 cols) + Segmented Horizontal Bars (1 col) */ }
-          < div className = "grid grid-cols-1 xl:grid-cols-4 gap-5" >
-          {/* Dual Smooth Line Chart */ }
-          < div className = "xl:col-span-3 bg-[#F7F9FB] rounded-2xl p-6" >
+      {/* Row 2: Main Line Chart (3 cols) + Segmented Horizontal Bars (1 col) */}
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-5">
+        {/* Dual Smooth Line Chart */}
+        <div className="xl:col-span-3 bg-[#F7F9FB] rounded-2xl p-6">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mb-6">
-              <div className="flex items-center gap-2 text-xs sm:text-sm">
-                <button
-                  type="button"
-                  onClick={() => setActiveTrendTab('users')}
-                          ? 'bg-orange-600 text-white font-medium'
-                          : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
-                      }`}
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
+              <button
+                type="button"
+                onClick={() => setActiveTrendTab('users')}
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                  activeTrendTab === 'users'
+                    ? 'bg-orange-600 text-white font-medium'
+                    : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                }`}
               >
                 Total Users
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTrendTab('events')}
-                className = {`px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${activeTrendTab === 'events'
-                        ? 'bg-orange-600 text-white font-medium'
-                        : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
-                    }`}
-                >
-                  Total Events
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTrendTab('revenue')}
-                          ? 'bg-orange-600 text-white font-medium'
-                          : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
-                      }`}
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                  activeTrendTab === 'events'
+                    ? 'bg-orange-600 text-white font-medium'
+                    : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                }`}
+              >
+                Total Events
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTrendTab('revenue')}
+                className={`px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                  activeTrendTab === 'revenue'
+                    ? 'bg-orange-600 text-white font-medium'
+                    : 'font-normal text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+                }`}
               >
                 Revenue Status
               </button>
@@ -625,7 +630,7 @@ export default function DashboardPage() {
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(val: number) => {
-                    if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)} K`;
+                    if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}K`;
                     return String(val);
                   }}
                 />
@@ -845,19 +850,22 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setEventMetric('revenue')}
-                      ? 'bg-orange-600 text-white font-medium'
-                      : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
-                  }`}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
+                activeBottomKey === 'revenue'
+                  ? 'bg-orange-600 text-white font-medium'
+                  : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+              }`}
             >
               Revenue ($)
             </button>
             <button
               type="button"
               onClick={() => setEventMetric('tickets')}
-              className = {`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${activeBottomKey === 'tickets'
-                    ? 'bg-orange-600 text-white font-medium'
-                    : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
-                }`}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
+                activeBottomKey === 'tickets'
+                  ? 'bg-orange-600 text-white font-medium'
+                  : 'text-black/45 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
+              }`}
             >
               Tickets
             </button>
