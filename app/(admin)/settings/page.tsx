@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-  User, 
-  Lock, 
-  CheckCircle2, 
-  Save, 
-  Server, 
-  Sliders, 
-  ToggleLeft, 
-  ToggleRight 
+import {
+  User,
+  Lock,
+  CheckCircle2,
+  Save,
+  Server,
+  Sliders,
+  ToggleLeft,
+  ToggleRight,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -19,14 +19,13 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Form states
   const [profile, setProfile] = useState({
     firstName: 'Admin',
     lastName: 'Eventeev',
     email: 'admin@eventeev.com',
     role: 'Super Administrator',
     timeZone: 'Africa/Lagos (GMT+1)',
-    language: 'English (US)'
+    language: 'English (US)',
   });
 
   const [platformConfig, setPlatformConfig] = useState({
@@ -34,12 +33,12 @@ export default function SettingsPage() {
     currency: 'USD ($)',
     requireApproval: true,
     maintenanceMode: false,
-    allowRegistration: true
+    allowRegistration: true,
   });
 
   const [security, setSecurity] = useState({
     twoFactor: true,
-    sessionTimeout: '24 hours'
+    sessionTimeout: '24 hours',
   });
 
   const handleSave = (section: string) => {
@@ -55,34 +54,43 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="max-w-5xl space-y-6 pb-20 animate-in fade-in duration-300">
+    <div className="max-w-5xl space-y-6 pb-20 animate-in fade-in duration-200">
       {/* Toast Alert */}
       <AnimatePresence>
         {toastMessage && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-20 right-8 z-50 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-xs bg-emerald-50 text-emerald-700 border border-emerald-200"
+            exit={{ opacity: 0, y: -16 }}
+            className="fixed top-20 right-8 z-50 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 font-semibold text-xs bg-emerald-50 text-emerald-700 border border-emerald-200"
           >
-            <CheckCircle2 size={18} />
+            <CheckCircle2 size={16} />
             <span>{toastMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
+      {/* Top Header */}
+      <div>
+        <h1 className="text-sm font-semibold text-[#1C1C1C]">Account & Platform Settings</h1>
+        <p className="text-xs text-black/40 mt-0.5">
+          Configure administrator identity, security controls, and platform governance
+        </p>
+      </div>
+
       {/* Tabs Row */}
-      <div className="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs w-fit flex-wrap">
+      <div className="flex items-center gap-1.5 bg-[#F7F9FB] p-1.5 rounded-2xl w-fit flex-wrap">
         {tabs.map((tab) => {
           const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === tab.id
-                  ? 'bg-orange-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                isActive
+                  ? 'bg-orange-600 text-white font-medium'
+                  : 'text-black/60 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
               }`}
             >
               <Icon size={14} />
@@ -94,21 +102,26 @@ export default function SettingsPage() {
 
       {/* Tab 1: Admin Profile */}
       {activeTab === 'profile' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-5">
-            <h3 className="text-base font-black text-slate-900 tracking-tight">Personal & Administrator Details</h3>
-            <p className="text-xs text-slate-400 font-medium">Update profile credentials associated with administrative audit logs.</p>
+        <div className="bg-[#F7F9FB] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-black/[0.06] pb-4">
+            <h3 className="text-sm font-semibold text-[#1C1C1C]">
+              Personal & Administrator Details
+            </h3>
+            <p className="text-xs text-black/40 mt-0.5">
+              Update profile credentials associated with administrative audit logs.
+            </p>
           </div>
 
-          {/* Profile Header Avatar */}
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white font-black text-xl flex items-center justify-center shadow-md shadow-orange-500/20">
+            <div className="w-14 h-14 rounded-2xl bg-[#FFF1E6] text-orange-600 font-semibold text-lg flex items-center justify-center">
               AE
             </div>
             <div>
-              <p className="text-sm font-black text-slate-900">{profile.firstName} {profile.lastName}</p>
-              <p className="text-xs text-slate-400 font-medium">{profile.email}</p>
-              <span className="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-100 text-orange-700 border border-orange-200/60">
+              <p className="text-sm font-semibold text-[#1C1C1C]">
+                {profile.firstName} {profile.lastName}
+              </p>
+              <p className="text-xs text-black/40">{profile.email}</p>
+              <span className="inline-flex mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF1E6] text-orange-700">
                 {profile.role}
               </span>
             </div>
@@ -116,50 +129,50 @@ export default function SettingsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">First Name</label>
+              <label className="text-xs text-black/50 block mb-1.5">First Name</label>
               <input
                 type="text"
                 value={profile.firstName}
                 onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Last Name</label>
+              <label className="text-xs text-black/50 block mb-1.5">Last Name</label>
               <input
                 type="text"
                 value={profile.lastName}
                 onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Email Address</label>
+              <label className="text-xs text-black/50 block mb-1.5">Email Address</label>
               <input
                 type="email"
                 value={profile.email}
                 onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Timezone</label>
+              <label className="text-xs text-black/50 block mb-1.5">Timezone</label>
               <input
                 type="text"
                 value={profile.timeZone}
                 onChange={(e) => setProfile({ ...profile, timeZone: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
               />
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
+          <div className="pt-4 border-t border-black/[0.06] flex justify-end">
             <button
               onClick={() => handleSave('Profile')}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
               <span>Save Profile</span>
@@ -170,51 +183,63 @@ export default function SettingsPage() {
 
       {/* Tab 2: Security & 2FA */}
       {activeTab === 'security' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-5">
-            <h3 className="text-base font-black text-slate-900 tracking-tight">Authentication & Cryptography</h3>
-            <p className="text-xs text-slate-400 font-medium">Protect console access with multi-factor tokens and session policies.</p>
+        <div className="bg-[#F7F9FB] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-black/[0.06] pb-4">
+            <h3 className="text-sm font-semibold text-[#1C1C1C]">
+              Authentication & Cryptography
+            </h3>
+            <p className="text-xs text-black/40 mt-0.5">
+              Protect console access with multi-factor tokens and session policies.
+            </p>
           </div>
 
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-900">Two-Factor Authentication (2FA)</p>
-                <p className="text-[11px] text-slate-500">Require an authenticator code on unrecognized sign-ins.</p>
+                <p className="text-xs font-semibold text-[#1C1C1C]">
+                  Two-Factor Authentication (2FA)
+                </p>
+                <p className="text-[11px] text-black/45 mt-0.5">
+                  Require an authenticator code on unrecognized sign-ins.
+                </p>
               </div>
               <button
                 onClick={() => setSecurity({ ...security, twoFactor: !security.twoFactor })}
                 className="text-orange-600 cursor-pointer"
               >
-                {security.twoFactor ? <ToggleRight size={32} /> : <ToggleLeft size={32} className="text-slate-300" />}
+                {security.twoFactor ? (
+                  <ToggleRight size={32} />
+                ) : (
+                  <ToggleLeft size={32} className="text-black/25" />
+                )}
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Current Password</label>
+                <label className="text-xs text-black/50 block mb-1.5">Current Password</label>
                 <input
                   type="password"
                   placeholder="••••••••••••"
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                  className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">New Secure Password</label>
+                <label className="text-xs text-black/50 block mb-1.5">New Secure Password</label>
                 <input
                   type="password"
                   placeholder="Minimum 12 characters"
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                  className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
+          <div className="pt-4 border-t border-black/[0.06] flex justify-end">
             <button
               onClick={() => handleSave('Security credentials')}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
               <span>Update Password</span>
@@ -225,29 +250,37 @@ export default function SettingsPage() {
 
       {/* Tab 3: Platform Controls */}
       {activeTab === 'platform' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-5">
-            <h3 className="text-base font-black text-slate-900 tracking-tight">Platform Economics & Governance</h3>
-            <p className="text-xs text-slate-400 font-medium">Configure transaction commissions, currency and system admission policies.</p>
+        <div className="bg-[#F7F9FB] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-black/[0.06] pb-4">
+            <h3 className="text-sm font-semibold text-[#1C1C1C]">
+              Platform Economics & Governance
+            </h3>
+            <p className="text-xs text-black/40 mt-0.5">
+              Configure transaction commissions, currency, and system admission policies.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Platform Ticket Fee (%)</label>
+              <label className="text-xs text-black/50 block mb-1.5">Platform Ticket Fee (%)</label>
               <input
                 type="text"
                 value={platformConfig.commissionFee}
-                onChange={(e) => setPlatformConfig({ ...platformConfig, commissionFee: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40"
+                onChange={(e) =>
+                  setPlatformConfig({ ...platformConfig, commissionFee: e.target.value })
+                }
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none transition-colors"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">Settlement Currency</label>
+              <label className="text-xs text-black/50 block mb-1.5">Settlement Currency</label>
               <select
                 value={platformConfig.currency}
-                onChange={(e) => setPlatformConfig({ ...platformConfig, currency: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none cursor-pointer"
+                onChange={(e) =>
+                  setPlatformConfig({ ...platformConfig, currency: e.target.value })
+                }
+                className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl px-3.5 py-2.5 text-xs text-[#1C1C1C] outline-none cursor-pointer transition-colors"
               >
                 <option>USD ($)</option>
                 <option>NGN (₦)</option>
@@ -258,37 +291,59 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-3 pt-2">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-900">Waitlist Gatekeeper</p>
-                <p className="text-[11px] text-slate-500">Require administrator approval before new signups can create events.</p>
+                <p className="text-xs font-semibold text-[#1C1C1C]">Waitlist Gatekeeper</p>
+                <p className="text-[11px] text-black/45 mt-0.5">
+                  Require administrator approval before new signups can create events.
+                </p>
               </div>
               <button
-                onClick={() => setPlatformConfig({ ...platformConfig, requireApproval: !platformConfig.requireApproval })}
+                onClick={() =>
+                  setPlatformConfig({
+                    ...platformConfig,
+                    requireApproval: !platformConfig.requireApproval,
+                  })
+                }
                 className="text-orange-600 cursor-pointer"
               >
-                {platformConfig.requireApproval ? <ToggleRight size={32} /> : <ToggleLeft size={32} className="text-slate-300" />}
+                {platformConfig.requireApproval ? (
+                  <ToggleRight size={32} />
+                ) : (
+                  <ToggleLeft size={32} className="text-black/25" />
+                )}
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-black/[0.06] flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-900">Emergency Maintenance Mode</p>
-                <p className="text-[11px] text-slate-500">Temporarily suspend ticket checkout for scheduled database migrations.</p>
+                <p className="text-xs font-semibold text-[#1C1C1C]">Emergency Maintenance Mode</p>
+                <p className="text-[11px] text-black/45 mt-0.5">
+                  Temporarily suspend ticket checkout for scheduled database migrations.
+                </p>
               </div>
               <button
-                onClick={() => setPlatformConfig({ ...platformConfig, maintenanceMode: !platformConfig.maintenanceMode })}
+                onClick={() =>
+                  setPlatformConfig({
+                    ...platformConfig,
+                    maintenanceMode: !platformConfig.maintenanceMode,
+                  })
+                }
                 className="text-orange-600 cursor-pointer"
               >
-                {platformConfig.maintenanceMode ? <ToggleRight size={32} /> : <ToggleLeft size={32} className="text-slate-300" />}
+                {platformConfig.maintenanceMode ? (
+                  <ToggleRight size={32} />
+                ) : (
+                  <ToggleLeft size={32} className="text-black/25" />
+                )}
               </button>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex justify-end">
+          <div className="pt-4 border-t border-black/[0.06] flex justify-end">
             <button
               onClick={() => handleSave('Platform governance settings')}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Save size={14} />
               <span>Save Configurations</span>
@@ -299,25 +354,33 @@ export default function SettingsPage() {
 
       {/* Tab 4: System & API */}
       {activeTab === 'system' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-5">
-            <h3 className="text-base font-black text-slate-900 tracking-tight">System Infrastructure & Microservices</h3>
-            <p className="text-xs text-slate-400 font-medium">Live environment parameters, API gateway endpoints, and uptime telemetry.</p>
+        <div className="bg-[#F7F9FB] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="border-b border-black/[0.06] pb-4">
+            <h3 className="text-sm font-semibold text-[#1C1C1C]">
+              System Infrastructure & Microservices
+            </h3>
+            <p className="text-xs text-black/40 mt-0.5">
+              Live environment parameters, API gateway endpoints, and uptime telemetry.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Gateway API Endpoint</span>
-              <p className="text-xs font-mono font-bold text-slate-800 mt-1 break-all">https://eventeevapi.onrender.com/api</p>
-              <span className="inline-flex mt-2 items-center gap-1 text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+            <div className="p-4 rounded-2xl bg-white border border-black/[0.06]">
+              <span className="text-[11px] text-black/40">Gateway API Endpoint</span>
+              <p className="text-xs font-mono font-medium text-[#1C1C1C] mt-1 break-all">
+                https://eventeevapi.onrender.com/api
+              </p>
+              <span className="inline-flex mt-2.5 items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-[#E2F5EA] px-2.5 py-0.5 rounded-full">
                 <CheckCircle2 size={11} /> Connected (HTTP 200)
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Build Engine</span>
-              <p className="text-xs font-mono font-bold text-slate-800 mt-1">Next.js 16.2.4 (Turbopack + React 19)</p>
-              <span className="inline-flex mt-2 items-center gap-1 text-[10px] font-black text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
+            <div className="p-4 rounded-2xl bg-white border border-black/[0.06]">
+              <span className="text-[11px] text-black/40">Build Engine</span>
+              <p className="text-xs font-mono font-medium text-[#1C1C1C] mt-1">
+                Next.js 16.2.4 (Turbopack + React 19)
+              </p>
+              <span className="inline-flex mt-2.5 items-center gap-1 text-[10px] font-semibold text-orange-700 bg-[#FFF1E6] px-2.5 py-0.5 rounded-full">
                 Production Optimized
               </span>
             </div>

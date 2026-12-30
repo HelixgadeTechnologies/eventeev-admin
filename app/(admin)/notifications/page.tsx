@@ -210,7 +210,7 @@ export default function NotificationsPage() {
               showToast('success', 'All notifications marked as read.');
             }}
             disabled={unreadNotificationsCount === 0}
-            className="px-3.5 py-2 rounded-xl bg-[#1C1C1C] hover:bg-black/85 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <CheckCheck size={14} />
             <span>Mark all as read</span>
@@ -248,14 +248,14 @@ export default function NotificationsPage() {
 
         <div
           onClick={() => setActiveTab('Waitlist')}
-          className="bg-[#EDEEFC] rounded-2xl p-5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+          className="bg-[#FFF1E6] rounded-2xl p-5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
         >
           <p className="text-xs text-[#1C1C1C] mb-2">Waitlist Requests</p>
           <div className="flex items-center justify-between">
-            <span className="text-2xl font-semibold text-[#1C1C1C] tabular-nums">
+            <span className="text-2xl font-semibold text-orange-600 tabular-nums">
               {categoryCounts.Waitlist}
             </span>
-            <Clock size={16} strokeWidth={1.6} className="text-black/50" />
+            <Clock size={16} strokeWidth={1.6} className="text-orange-500" />
           </div>
         </div>
 
@@ -285,7 +285,7 @@ export default function NotificationsPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 py-1.5 rounded-xl text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
                   isActive
-                    ? 'bg-[#1C1C1C] text-white font-medium'
+                    ? 'bg-orange-600 text-white font-medium'
                     : 'text-black/60 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
                 }`}
               >
@@ -356,7 +356,7 @@ export default function NotificationsPage() {
                       {!isRead && (
                         <span
                           title="Unread"
-                          className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#1C1C1C] ring-2 ring-white"
+                          className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-orange-500 ring-2 ring-white"
                         />
                       )}
                     </div>
@@ -398,7 +398,7 @@ export default function NotificationsPage() {
                         onClick={(e) =>
                           handleQuickApprove(e, item.actionWaitlistId as string, item.id)
                         }
-                        className="px-3 py-1.5 rounded-xl bg-[#1C1C1C] hover:bg-black/85 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         {approvingId === item.actionWaitlistId ? (
                           <Loader2 size={12} className="animate-spin" />

@@ -162,7 +162,7 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                     }`}
                 >
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-orange-500" />
                   )}
                   <span className="w-4 flex items-center justify-center text-black/25 shrink-0">
                     {item.hasChevron && !isActive ? <ChevronRight size={14} /> : null}
@@ -204,7 +204,7 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                         href={sub.href}
                         onClick={onClose}
                         className={`block pl-11 pr-3 py-1.5 rounded-xl text-sm transition-colors ${isSubActive
-                          ? 'bg-black/[0.04] text-[#1C1C1C] font-medium'
+                          ? 'bg-[#FFF1E6]/80 text-orange-600 font-medium'
                           : 'text-[#1C1C1C] hover:bg-black/[0.03]'
                           }`}
                       >
@@ -230,7 +230,7 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                     }`}
                 >
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-[#1C1C1C]" />
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-orange-500" />
                   )}
                   <span className="w-4 flex items-center justify-center text-black/25 shrink-0">
                     <ChevronRight size={14} />
@@ -257,7 +257,7 @@ export default function Sidebar({ isOpen = false, collapsed = false, onClose }: 
                 className="w-5 h-5 rounded-full object-cover shrink-0"
               />
             ) : (
-              <div className="w-5 h-5 rounded-full bg-[#1C1C1C] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
+              <div className="w-5 h-5 rounded-full bg-[#FFF1E6] text-orange-600 text-[10px] font-semibold flex items-center justify-center shrink-0">
                 {displayName.charAt(0).toUpperCase()}
               </div>
             )}

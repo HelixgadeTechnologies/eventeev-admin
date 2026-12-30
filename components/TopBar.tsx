@@ -248,13 +248,12 @@ export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopB
           onClick={() => router.push('/notifications')}
           title="View all notifications"
           aria-label="View all notifications"
-          className={`relative p-1.5 rounded-lg text-[#1C1C1C] transition-colors cursor-pointer ${
-            pathname === '/notifications' ? 'bg-black/[0.06]' : 'hover:bg-black/[0.04]'
-          }`}
+          className={`relative p-1.5 rounded-lg text-[#1C1C1C] transition-colors cursor-pointer ${pathname === '/notifications' ? 'bg-black/[0.06]' : 'hover:bg-black/[0.04]'
+            }`}
         >
           <Bell size={18} strokeWidth={1.6} />
           {unreadNotificationsCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#1C1C1C]" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-orange-500" />
           )}
         </button>
 

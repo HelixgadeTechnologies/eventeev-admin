@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { 
-  Plus, 
-  Search, 
-  Trash2, 
-  Loader2, 
-  AlertCircle, 
-  CheckCircle2, 
-  X, 
-  Puzzle, 
+import {
+  Plus,
+  Search,
+  Trash2,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  X,
+  Puzzle,
   Upload,
   Download,
   Eye,
@@ -19,7 +19,7 @@ import {
   Globe,
   Clock,
   Check,
-  Image as ImageIcon
+  Image as ImageIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
@@ -57,47 +57,52 @@ interface Quiz {
 }
 
 const SAMPLE_QUIZ_TEMPLATE = {
-  title: "The Ultimate Space Trivia",
-  category: "Science",
-  description: "Embark on an interstellar journey testing your knowledge of galaxies, astronauts, and black holes.",
-  author: "Sarah J.",
-  thumbnail: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80",
-  level: "Med",
-  avgTime: "15m",
+  title: 'The Ultimate Space Trivia',
+  category: 'Science',
+  description:
+    'Embark on an interstellar journey testing your knowledge of galaxies, astronauts, and black holes.',
+  author: 'Sarah J.',
+  thumbnail:
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+  level: 'Med',
+  avgTime: '15m',
   isTemplate: true,
   isFeatured: true,
   questions: [
     {
-      text: "What is the closest planet to the Sun?",
-      mediaUrl: "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&auto=format&fit=crop&q=80",
-      type: "Quiz",
-      options: ["Venus", "Mercury", "Mars", "Earth"],
+      text: 'What is the closest planet to the Sun?',
+      mediaUrl:
+        'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&auto=format&fit=crop&q=80',
+      type: 'Quiz',
+      options: ['Venus', 'Mercury', 'Mars', 'Earth'],
       correctAnswer: [1],
       timeLimit: 20,
       points: 1000,
-      isMultiSelect: false
+      isMultiSelect: false,
     },
     {
-      text: "Which galaxy is on a collision course with our Milky Way?",
-      mediaUrl: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&auto=format&fit=crop&q=80",
-      type: "Quiz",
-      options: ["Andromeda", "Triangulum", "Sombrero", "Whirlpool"],
+      text: 'Which galaxy is on a collision course with our Milky Way?',
+      mediaUrl:
+        'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&auto=format&fit=crop&q=80',
+      type: 'Quiz',
+      options: ['Andromeda', 'Triangulum', 'Sombrero', 'Whirlpool'],
       correctAnswer: [0],
       timeLimit: 20,
       points: 1000,
-      isMultiSelect: false
+      isMultiSelect: false,
     },
     {
-      text: "The Moon has an active atmosphere with breathable oxygen.",
-      mediaUrl: "https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=600&auto=format&fit=crop&q=80",
-      type: "True/False",
-      options: ["True", "False"],
+      text: 'The Moon has an active atmosphere with breathable oxygen.',
+      mediaUrl:
+        'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=600&auto=format&fit=crop&q=80',
+      type: 'True/False',
+      options: ['True', 'False'],
       correctAnswer: [1],
       timeLimit: 15,
       points: 500,
-      isMultiSelect: false
-    }
-  ]
+      isMultiSelect: false,
+    },
+  ],
 };
 
 export default function GamesManagementPage() {
@@ -105,13 +110,12 @@ export default function GamesManagementPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [previewQuiz, setPreviewQuiz] = useState<Quiz | null>(null);
-  
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState<'All' | 'Templates' | 'Events'>('All');
 
-  // File Upload State
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [parsedQuizzes, setParsedQuizzes] = useState<Partial<Quiz>[]>([]);
   const [uploadFileName, setUploadFileName] = useState<string | null>(null);
@@ -124,7 +128,7 @@ export default function GamesManagementPage() {
       const quizzesData = await api.get<Quiz[]>('/admin/games/quizzes').catch(() => []);
       setQuizzes(Array.isArray(quizzesData) ? quizzesData : []);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to load games data.";
+      const message = err instanceof Error ? err.message : 'Failed to load games data.';
       setError(message);
     } finally {
       setIsLoading(false);
@@ -141,7 +145,7 @@ export default function GamesManagementPage() {
         }
       } catch (err: unknown) {
         if (!ignore) {
-          const message = err instanceof Error ? err.message : "Failed to load games data.";
+          const message = err instanceof Error ? err.message : 'Failed to load games data.';
           setError(message);
         }
       } finally {
@@ -157,7 +161,6 @@ export default function GamesManagementPage() {
     };
   }, []);
 
-  // Handle JSON File Parsing
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
     const file = e.target.files?.[0];
@@ -171,7 +174,6 @@ export default function GamesManagementPage() {
         const json = JSON.parse(event.target?.result as string);
         const quizList = Array.isArray(json) ? json : [json];
 
-        // Validation
         for (let i = 0; i < quizList.length; i++) {
           const q = quizList[i];
           if (!q.title || typeof q.title !== 'string') {
@@ -189,89 +191,98 @@ export default function GamesManagementPage() {
               throw new Error(`Question #${j + 1} in "${q.title}" must contain at least 2 "options".`);
             }
             if (!Array.isArray(question.correctAnswer) || question.correctAnswer.length === 0) {
-              throw new Error(`Question #${j + 1} in "${q.title}" must specify "correctAnswer" index array.`);
+              throw new Error(
+                `Question #${j + 1} in "${q.title}" must specify "correctAnswer" index array.`
+              );
             }
           }
         }
 
         setParsedQuizzes(quizList);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Invalid JSON file structure.";
+        const msg = err instanceof Error ? err.message : 'Invalid JSON file structure.';
         setUploadError(msg);
         setParsedQuizzes([]);
       }
     };
 
     reader.onerror = () => {
-      setUploadError("Failed to read file.");
+      setUploadError('Failed to read file.');
     };
 
     reader.readAsText(file);
   };
 
-  // Deploy parsed JSON quizzes to backend
   const handleDeployUploadedQuizzes = async () => {
     if (parsedQuizzes.length === 0) return;
     try {
       setIsUploading(true);
-      const payload = parsedQuizzes.map(q => ({
+      const payload = parsedQuizzes.map((q) => ({
         ...q,
         isTemplate: q.isTemplate !== undefined ? q.isTemplate : true,
         isFeatured: q.isFeatured !== undefined ? q.isFeatured : true,
         category: q.category || 'Trivia',
         author: q.author || 'Eventeev Staff',
-        thumbnail: q.thumbnail || 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
-        questions: (q.questions || []).map((question: Partial<Question> & { image?: string; imageUrl?: string }) => ({
-          text: question.text || '',
-          mediaUrl: question.mediaUrl || question.image || question.imageUrl || undefined,
-          type: question.type || 'Quiz',
-          options: question.options || [],
-          correctAnswer: question.correctAnswer || [0],
-          timeLimit: question.timeLimit || 20,
-          points: question.points || 1000,
-          isMultiSelect: !!question.isMultiSelect
-        }))
+        thumbnail:
+          q.thumbnail ||
+          'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+        questions: (q.questions || []).map(
+          (question: Partial<Question> & { image?: string; imageUrl?: string }) => ({
+            text: question.text || '',
+            mediaUrl: question.mediaUrl || question.image || question.imageUrl || undefined,
+            type: question.type || 'Quiz',
+            options: question.options || [],
+            correctAnswer: question.correctAnswer || [0],
+            timeLimit: question.timeLimit || 20,
+            points: question.points || 1000,
+            isMultiSelect: !!question.isMultiSelect,
+          })
+        ),
       }));
 
       await api.post('/admin/games/quizzes', payload.length === 1 ? payload[0] : payload);
-      setSuccess(`Successfully deployed ${payload.length} quiz game${payload.length > 1 ? 's' : ''} to the platform library!`);
+      setSuccess(
+        `Successfully deployed ${payload.length} quiz game${
+          payload.length > 1 ? 's' : ''
+        } to the platform library!`
+      );
       setIsUploadModalOpen(false);
       setParsedQuizzes([]);
       setUploadFileName(null);
       fetchData(true);
       setTimeout(() => setSuccess(null), 4000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to deploy quizzes.";
+      const msg = err instanceof Error ? err.message : 'Failed to deploy quizzes.';
       setUploadError(msg);
     } finally {
       setIsUploading(false);
     }
   };
 
-  // Download Sample JSON file
   const handleDownloadSampleJson = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(SAMPLE_QUIZ_TEMPLATE, null, 2));
+    const dataStr =
+      'data:text/json;charset=utf-8,' +
+      encodeURIComponent(JSON.stringify(SAMPLE_QUIZ_TEMPLATE, null, 2));
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", "eventeev_quiz_sample.json");
+    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute('download', 'eventeev_quiz_sample.json');
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
   };
 
-  // Export existing Quiz to JSON
   const handleExportQuizJson = (quiz: Quiz) => {
     const exportData = {
       title: quiz.title,
       category: quiz.category,
       description: quiz.description,
-      author: quiz.author || "Eventeev Admin",
+      author: quiz.author || 'Eventeev Admin',
       thumbnail: quiz.thumbnail,
-      level: quiz.level || "Med",
-      avgTime: quiz.avgTime || "15m",
+      level: quiz.level || 'Med',
+      avgTime: quiz.avgTime || '15m',
       isTemplate: quiz.isTemplate !== false,
       isFeatured: quiz.isFeatured !== false,
-      questions: quiz.questions.map(q => ({
+      questions: quiz.questions.map((q) => ({
         text: q.text,
         mediaUrl: q.mediaUrl || undefined,
         type: q.type || 'Quiz',
@@ -279,39 +290,43 @@ export default function GamesManagementPage() {
         correctAnswer: q.correctAnswer,
         timeLimit: q.timeLimit || 20,
         points: q.points || 1000,
-        isMultiSelect: !!q.isMultiSelect
-      }))
+        isMultiSelect: !!q.isMultiSelect,
+      })),
     };
 
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+    const dataStr =
+      'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `${quiz.title.toLowerCase().replace(/\s+/g, '_')}_quiz.json`);
+    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute(
+      'download',
+      `${quiz.title.toLowerCase().replace(/\s+/g, '_')}_quiz.json`
+    );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
   };
 
   const handleDeleteQuiz = async (id: string) => {
-    if (!confirm("Are you sure you want to retire this game?")) return;
+    if (!confirm('Are you sure you want to retire this game?')) return;
     try {
       await api.delete(`/admin/games/quizzes/${id}`);
-      setSuccess("Game removed from registry.");
-      setQuizzes(prev => prev.filter(q => q._id !== id));
+      setSuccess('Game removed from registry.');
+      setQuizzes((prev) => prev.filter((q) => q._id !== id));
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Failed to delete quiz.";
+      const message = err instanceof Error ? err.message : 'Failed to delete quiz.';
       setError(message);
       setTimeout(() => setError(null), 3000);
     }
   };
 
-  const filteredQuizzes = quizzes.filter(quiz => {
-    const matchesSearch = 
+  const filteredQuizzes = quizzes.filter((quiz) => {
+    const matchesSearch =
       quiz.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       quiz.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       quiz.eventId?.title?.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     if (selectedTab === 'Templates') {
       return matchesSearch && (quiz.isTemplate || !quiz.eventId);
     }
@@ -321,70 +336,127 @@ export default function GamesManagementPage() {
     return matchesSearch;
   });
 
-  const templateCount = quizzes.filter(q => q.isTemplate || !q.eventId).length;
-  const eventCount = quizzes.filter(q => !q.isTemplate && !!q.eventId).length;
+  const templateCount = quizzes.filter((q) => q.isTemplate || !q.eventId).length;
+  const eventCount = quizzes.filter((q) => !q.isTemplate && !!q.eventId).length;
+  const totalQuestions = quizzes.reduce((acc, q) => acc + (q.questions?.length || 0), 0);
 
   return (
-    <div className="space-y-6 pb-16 animate-in fade-in duration-300">
+    <div className="space-y-6 pb-16 animate-in fade-in duration-200">
       {/* Notifications Toast */}
       <AnimatePresence>
         {(error || success) && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-20 right-8 z-50 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 font-bold text-xs ${
-              error ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            exit={{ opacity: 0, y: -16 }}
+            className={`fixed top-20 right-8 z-50 px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 font-semibold text-xs border ${
+              error
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
             }`}
           >
-            {error ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+            {error ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
             <span>{error || success}</span>
-            <button onClick={() => { setError(null); setSuccess(null); }} className="ml-3 hover:opacity-70 cursor-pointer">
-              <X size={14} />
+            <button
+              onClick={() => {
+                setError(null);
+                setSuccess(null);
+              }}
+              className="ml-2 hover:opacity-70 cursor-pointer"
+            >
+              <X size={13} />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-orange-50 text-orange-600 border border-orange-200/70">
-            <Globe size={22} />
-          </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Platform Templates</p>
-            <h4 className="text-2xl font-black text-slate-900 font-mono tracking-tight">{templateCount}</h4>
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-sm font-semibold text-[#1C1C1C]">Interactive Games</h1>
+          <p className="text-xs text-black/40 mt-0.5">
+            Manage platform trivia templates, event quizzes, and bulk JSON imports
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={handleDownloadSampleJson}
+            className="px-3.5 py-2 rounded-xl bg-[#F7F9FB] hover:bg-black/[0.06] text-[#1C1C1C] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+            title="Download formatted JSON template"
+          >
+            <Download size={13} className="text-black/45" />
+            <span>Sample JSON</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setParsedQuizzes([]);
+              setUploadFileName(null);
+              setUploadError(null);
+              setIsUploadModalOpen(true);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-[#FFF1E6] hover:bg-orange-100 text-orange-700 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload size={13} />
+            <span>Upload Quiz JSON</span>
+          </button>
+
+          <Link
+            href="/games/create"
+            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus size={14} />
+            <span>Create Quiz</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Pastel KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div
+          onClick={() => setSelectedTab('Templates')}
+          className="bg-[#FFF1E6] rounded-2xl p-5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <p className="text-xs text-[#1C1C1C] mb-2">Platform Templates</p>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-orange-600 tabular-nums">
+              {templateCount}
+            </span>
+            <Globe size={16} strokeWidth={1.6} className="text-orange-500" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-purple-50 text-purple-600 border border-purple-200/70">
-            <Layers size={22} />
-          </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Event Quizzes</p>
-            <h4 className="text-2xl font-black text-slate-900 font-mono tracking-tight">{eventCount}</h4>
+        <div
+          onClick={() => setSelectedTab('Events')}
+          className="bg-[#EDEEFC] rounded-2xl p-5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <p className="text-xs text-[#1C1C1C] mb-2">Event Quizzes</p>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-[#1C1C1C] tabular-nums">
+              {eventCount}
+            </span>
+            <Layers size={16} strokeWidth={1.6} className="text-black/50" />
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/70">
-            <Sparkles size={22} />
-          </div>
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Questions</p>
-            <h4 className="text-2xl font-black text-slate-900 font-mono tracking-tight">
-              {quizzes.reduce((acc, q) => acc + (q.questions?.length || 0), 0)}
-            </h4>
+        <div
+          onClick={() => setSelectedTab('All')}
+          className="bg-[#E6F1FD] rounded-2xl p-5 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <p className="text-xs text-[#1C1C1C] mb-2">Total Questions</p>
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-semibold text-[#1C1C1C] tabular-nums">
+              {totalQuestions}
+            </span>
+            <Sparkles size={16} strokeWidth={1.6} className="text-black/50" />
           </div>
         </div>
       </div>
 
-      {/* Control Bar: Tabs, Search, and Action Buttons */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs">
-        {/* Tab Filters */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-2xl w-fit flex-wrap gap-1">
+      {/* Control Bar: Tabs & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#F7F9FB] p-4 rounded-2xl">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {[
             { id: 'All', label: 'All Quizzes', count: quizzes.length },
             { id: 'Templates', label: 'Platform Library', count: templateCount },
@@ -393,182 +465,179 @@ export default function GamesManagementPage() {
             <button
               key={tab.id}
               onClick={() => setSelectedTab(tab.id as 'All' | 'Templates' | 'Events')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
                 selectedTab === tab.id
-                  ? 'bg-orange-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-orange-600 text-white font-medium'
+                  : 'text-black/60 hover:text-[#1C1C1C] hover:bg-black/[0.04]'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
-                selectedTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                  selectedTab === tab.id
+                    ? 'bg-white/20 text-white'
+                    : 'bg-black/[0.06] text-black/60'
+                }`}
+              >
                 {tab.count}
               </span>
             </button>
           ))}
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full lg:max-w-xs">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
-          <input 
-            type="text" 
-            placeholder="Search quizzes or categories..." 
+        <div className="relative w-full sm:w-72">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-black/35"
+            size={14}
+          />
+          <input
+            type="text"
+            placeholder="Search quizzes or categories…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-50 border border-slate-200/80 rounded-xl py-2 pl-9 pr-4 text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none focus:ring-3 focus:ring-orange-500/10 focus:border-orange-500/40 transition-all"
+            className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl py-2 pl-8 pr-4 text-xs text-[#1C1C1C] placeholder:text-black/30 outline-none transition-colors"
           />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <button 
-            onClick={handleDownloadSampleJson}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Download formatted JSON template"
-          >
-            <Download size={14} />
-            <span>Sample JSON</span>
-          </button>
-
-          <button 
-            onClick={() => {
-              setParsedQuizzes([]);
-              setUploadFileName(null);
-              setUploadError(null);
-              setIsUploadModalOpen(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
-          >
-            <Upload size={14} />
-            <span>Upload Quiz JSON</span>
-          </button>
-
-          <Link 
-            href="/games/create"
-            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus size={15} />
-            <span>Create Quiz</span>
-          </Link>
         </div>
       </div>
 
       {/* Games Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-[#F7F9FB] rounded-2xl p-4 sm:p-6">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24">
-            <Loader2 className="animate-spin text-orange-500 mb-3" size={36} />
-            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Loading Game Registry...</p>
+          <div className="flex flex-col items-center justify-center py-20 gap-3">
+            <Loader2 className="animate-spin text-orange-500" size={28} strokeWidth={1.75} />
+            <p className="text-xs text-black/40">Loading game registry…</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100">
-                  <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider">Quiz Title & Category</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider">Scope / Target</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Questions</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-center">Author</th>
-                  <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-wider text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredQuizzes.length > 0 ? (
-                  filteredQuizzes.map((quiz) => (
-                    <tr key={quiz._id} className="hover:bg-slate-50/60 transition-colors group">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-200/60 shadow-2xs font-bold text-xs shrink-0 overflow-hidden">
-                            {quiz.thumbnail ? (
-                              <img src={quiz.thumbnail} alt={quiz.title} className="w-full h-full object-cover" />
-                            ) : (
-                              <Puzzle size={18} />
-                            )}
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                              {quiz.title}
-                            </p>
-                            <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                                {quiz.category}
-                              </span>
-                              {quiz.level && (
-                                <span className="text-[10px] font-semibold text-slate-400">
-                                  {quiz.level} • {quiz.avgTime || '15m'}
-                                </span>
+          <div className="bg-white rounded-2xl border border-black/[0.05] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-black/[0.06]">
+                    <th className="px-5 py-3.5 text-xs font-medium text-black/40">
+                      Quiz Title & Category
+                    </th>
+                    <th className="px-5 py-3.5 text-xs font-medium text-black/40">
+                      Scope / Target
+                    </th>
+                    <th className="px-5 py-3.5 text-xs font-medium text-black/40 text-center">
+                      Questions
+                    </th>
+                    <th className="px-5 py-3.5 text-xs font-medium text-black/40 text-center">
+                      Author
+                    </th>
+                    <th className="px-5 py-3.5 text-xs font-medium text-black/40 text-right">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05]">
+                  {filteredQuizzes.length > 0 ? (
+                    filteredQuizzes.map((quiz) => (
+                      <tr
+                        key={quiz._id}
+                        onClick={() => setPreviewQuiz(quiz)}
+                        className="hover:bg-[#F7F9FB] transition-colors group cursor-pointer"
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-orange-600 flex items-center justify-center shrink-0 overflow-hidden">
+                              {quiz.thumbnail ? (
+                                <img
+                                  src={quiz.thumbnail}
+                                  alt={quiz.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <Puzzle size={17} />
                               )}
                             </div>
+                            <div>
+                              <p className="text-xs font-semibold text-[#1C1C1C] group-hover:text-orange-600 transition-colors">
+                                {quiz.title}
+                              </p>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-[10px] font-medium text-black/60 bg-[#F7F9FB] px-2 py-0.5 rounded">
+                                  {quiz.category}
+                                </span>
+                                {quiz.level && (
+                                  <span className="text-[10px] text-black/40">
+                                    {quiz.level} • {quiz.avgTime || '15m'}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td className="px-6 py-4">
-                        {quiz.isTemplate || !quiz.eventId ? (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-lg">
-                            <Globe size={12} />
-                            Platform Template
+                        <td className="px-5 py-3.5">
+                          {quiz.isTemplate || !quiz.eventId ? (
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-orange-700 bg-[#FFF1E6] px-2.5 py-1 rounded-lg">
+                              <Globe size={12} />
+                              Platform Template
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1C1C1C] bg-[#EDEEFC] px-2.5 py-1 rounded-lg">
+                              <Layers size={12} />
+                              {quiz.eventId?.title || 'Event Quiz'}
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-center">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs tabular-nums font-semibold bg-[#F7F9FB] text-[#1C1C1C]">
+                            {quiz.questions?.length || 0}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
-                            <Layers size={12} />
-                            {quiz.eventId?.title || 'Event Quiz'}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-center">
+                          <span className="text-xs text-black/65">
+                            {quiz.author || 'Eventeev Staff'}
                           </span>
-                        )}
-                      </td>
+                        </td>
 
-                      <td className="px-6 py-4 text-center">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 text-slate-700">
-                          {quiz.questions?.length || 0}
-                        </span>
-                      </td>
+                        <td
+                          className="px-5 py-3.5 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => setPreviewQuiz(quiz)}
+                              className="p-1.5 rounded-lg text-black/40 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer"
+                              title="Preview Questions"
+                            >
+                              <Eye size={15} />
+                            </button>
 
-                      <td className="px-6 py-4 text-center">
-                        <span className="text-xs font-medium text-slate-600">
-                          {quiz.author || 'Eventeev Staff'}
-                        </span>
-                      </td>
+                            <button
+                              onClick={() => handleExportQuizJson(quiz)}
+                              className="p-1.5 rounded-lg text-black/40 hover:text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+                              title="Export JSON"
+                            >
+                              <Download size={14} />
+                            </button>
 
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button 
-                            onClick={() => setPreviewQuiz(quiz)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer"
-                            title="Preview Questions"
-                          >
-                            <Eye size={15} />
-                          </button>
-                          
-                          <button 
-                            onClick={() => handleExportQuizJson(quiz)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
-                            title="Export JSON"
-                          >
-                            <Download size={14} />
-                          </button>
-
-                          <button 
-                            onClick={() => handleDeleteQuiz(quiz._id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Retire game"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
+                            <button
+                              onClick={() => handleDeleteQuiz(quiz._id)}
+                              className="p-1.5 rounded-lg text-black/40 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                              title="Retire game"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-16 text-center text-xs text-black/40">
+                        No quizzes found matching your selection. Click &ldquo;Upload Quiz
+                        JSON&rdquo; or &ldquo;Create Quiz&rdquo; to add content.
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-16 text-center text-xs text-slate-400 font-medium italic">
-                      No quizzes found matching your selection. Click &quot;Upload Quiz JSON&quot; or &quot;Create Quiz&quot; to add content.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
@@ -576,84 +645,90 @@ export default function GamesManagementPage() {
       {/* JSON File Upload Modal */}
       <AnimatePresence>
         {isUploadModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-[2px]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 relative max-h-[90vh] overflow-y-auto"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-white w-full max-w-2xl rounded-2xl p-6 sm:p-7 shadow-xl border border-black/[0.08] relative max-h-[90vh] overflow-y-auto"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-4 border-b border-black/[0.06]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-200/70">
-                    <FileJson size={20} />
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-orange-600 flex items-center justify-center">
+                    <FileJson size={19} />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-slate-900 tracking-tight">Upload Quiz File (.json)</h3>
-                    <p className="text-xs text-slate-400 font-medium">Bulk publish ready-made trivia directly to the platform library.</p>
+                    <h3 className="text-base font-semibold text-[#1C1C1C]">
+                      Upload Quiz File (.json)
+                    </h3>
+                    <p className="text-xs text-black/40">
+                      Bulk publish ready-made trivia directly to the platform library.
+                    </p>
                   </div>
                 </div>
-                <button 
+                <button
                   onClick={() => setIsUploadModalOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
+                  className="p-1.5 rounded-lg text-black/40 hover:text-[#1C1C1C] hover:bg-black/[0.04] cursor-pointer"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="mt-5 space-y-4">
-                {/* Drag and Drop Zone */}
-                <div 
+                <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-200 hover:border-orange-500 rounded-3xl p-8 text-center cursor-pointer bg-slate-50/50 hover:bg-orange-50/20 transition-all group"
+                  className="border border-dashed border-black/20 hover:border-orange-500 rounded-2xl p-8 text-center cursor-pointer bg-[#F7F9FB] hover:bg-[#FFF1E6]/40 transition-colors group"
                 >
-                  <input 
+                  <input
                     ref={fileInputRef}
-                    type="file" 
+                    type="file"
                     accept=".json"
                     onChange={handleFileChange}
-                    className="hidden" 
+                    className="hidden"
                   />
-                  <div className="w-12 h-12 rounded-2xl bg-white shadow-xs border border-slate-200 mx-auto flex items-center justify-center text-slate-400 group-hover:text-orange-600 transition-colors mb-3">
-                    <Upload size={22} />
+                  <div className="w-11 h-11 rounded-xl bg-white border border-black/[0.06] mx-auto flex items-center justify-center text-black/45 group-hover:text-orange-600 transition-colors mb-3">
+                    <Upload size={20} />
                   </div>
-                  <p className="text-xs font-bold text-slate-800">
-                    {uploadFileName ? uploadFileName : "Click to select or drag and drop a Quiz .json file"}
+                  <p className="text-xs font-semibold text-[#1C1C1C]">
+                    {uploadFileName || 'Click to select or drag and drop a Quiz .json file'}
                   </p>
-                  <p className="text-[11px] text-slate-400 font-medium mt-1">
+                  <p className="text-[11px] text-black/40 mt-1">
                     Standard Quiz JSON with questions, options, and correct answers
                   </p>
                 </div>
 
                 {uploadError && (
-                  <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                    <AlertCircle size={16} />
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                    <AlertCircle size={15} />
                     <span>{uploadError}</span>
                   </div>
                 )}
 
-                {/* Parsed Preview */}
                 {parsedQuizzes.length > 0 && (
                   <div className="space-y-3 pt-2">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                      <h4 className="text-xs font-semibold text-[#1C1C1C]">
                         Parsed Quizzes Ready to Deploy ({parsedQuizzes.length})
                       </h4>
-                      <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+                      <span className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
                         <CheckCircle2 size={13} /> Schema Validated
                       </span>
                     </div>
 
                     <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                       {parsedQuizzes.map((q, idx) => (
-                        <div key={idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+                        <div
+                          key={idx}
+                          className="p-3.5 rounded-xl bg-[#F7F9FB] flex items-center justify-between"
+                        >
                           <div>
-                            <p className="text-xs font-bold text-slate-900">{q.title}</p>
-                            <p className="text-[10px] text-slate-400 font-medium">
-                              Category: {q.category || 'Trivia'} • {q.questions?.length} Questions • By {q.author || 'Staff'}
+                            <p className="text-xs font-semibold text-[#1C1C1C]">{q.title}</p>
+                            <p className="text-[11px] text-black/40">
+                              Category: {q.category || 'Trivia'} • {q.questions?.length} Questions •
+                              By {q.author || 'Staff'}
                             </p>
                           </div>
-                          <span className="text-[10px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-semibold text-orange-700 bg-[#FFF1E6] px-2.5 py-0.5 rounded-md">
                             Platform Template
                           </span>
                         </div>
@@ -662,32 +737,35 @@ export default function GamesManagementPage() {
                   </div>
                 )}
 
-                {/* Action Bar */}
-                <div className="pt-4 flex items-center justify-between border-t border-slate-100">
-                  <button 
+                <div className="pt-4 flex items-center justify-between border-t border-black/[0.06]">
+                  <button
                     type="button"
                     onClick={handleDownloadSampleJson}
-                    className="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1.5 cursor-pointer"
+                    className="text-xs font-medium text-black/50 hover:text-[#1C1C1C] flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download size={13} />
                     <span>Download Example Format</span>
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <button 
+                    <button
                       type="button"
                       onClick={() => setIsUploadModalOpen(false)}
-                      className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs font-medium text-black/60 hover:bg-black/[0.04] transition-colors cursor-pointer"
                     >
                       Cancel
                     </button>
-                    <button 
+                    <button
                       type="button"
                       disabled={parsedQuizzes.length === 0 || isUploading}
                       onClick={handleDeployUploadedQuizzes}
-                      className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition-all shadow-xs disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
                     >
-                      {isUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                      {isUploading ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Upload size={14} />
+                      )}
                       <span>Deploy to Library</span>
                     </button>
                   </div>
@@ -701,75 +779,82 @@ export default function GamesManagementPage() {
       {/* Question Preview Modal */}
       <AnimatePresence>
         {previewQuiz && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-[2px]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 relative max-h-[85vh] flex flex-col"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-white w-full max-w-2xl rounded-2xl p-6 sm:p-7 shadow-xl border border-black/[0.08] relative max-h-[85vh] flex flex-col"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
+              <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-200 font-bold shrink-0 overflow-hidden">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] text-orange-600 flex items-center justify-center shrink-0 overflow-hidden">
                     {previewQuiz.thumbnail ? (
-                      <img src={previewQuiz.thumbnail} alt={previewQuiz.title} className="w-full h-full object-cover" />
+                      <img
+                        src={previewQuiz.thumbnail}
+                        alt={previewQuiz.title}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
-                      <Puzzle size={20} />
+                      <Puzzle size={19} />
                     )}
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-slate-900 tracking-tight">{previewQuiz.title}</h3>
-                    <p className="text-xs text-slate-400 font-medium">
-                      {previewQuiz.category} • {previewQuiz.questions?.length} Questions • By {previewQuiz.author || 'Eventeev Staff'}
+                    <h3 className="text-base font-semibold text-[#1C1C1C]">{previewQuiz.title}</h3>
+                    <p className="text-xs text-black/40">
+                      {previewQuiz.category} • {previewQuiz.questions?.length} Questions • By{' '}
+                      {previewQuiz.author || 'Eventeev Staff'}
                     </p>
                   </div>
                 </div>
-                <button 
+                <button
                   onClick={() => setPreviewQuiz(null)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
+                  className="p-1.5 rounded-lg text-black/40 hover:text-[#1C1C1C] hover:bg-black/[0.04] cursor-pointer"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
-              {/* Cover Banner if thumbnail exists */}
               {previewQuiz.thumbnail && (
-                <div className="relative h-32 w-full rounded-2xl overflow-hidden mt-4 shrink-0 border border-slate-200">
-                  <img src={previewQuiz.thumbnail} alt={previewQuiz.title} className="w-full h-full object-cover" />
+                <div className="relative h-32 w-full rounded-2xl overflow-hidden mt-4 shrink-0">
+                  <img
+                    src={previewQuiz.thumbnail}
+                    alt={previewQuiz.title}
+                    className="w-full h-full object-cover"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-3.5">
                     <div>
-                      <span className="text-[9px] font-bold text-orange-300 uppercase tracking-wider bg-orange-950/70 backdrop-blur-xs px-2 py-0.5 rounded border border-orange-500/30">
+                      <span className="text-[10px] font-semibold text-white bg-orange-600 px-2 py-0.5 rounded">
                         {previewQuiz.category}
                       </span>
-                      <h4 className="text-sm font-black text-white mt-0.5">{previewQuiz.title}</h4>
+                      <h4 className="text-sm font-semibold text-white mt-1">{previewQuiz.title}</h4>
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="mt-4 overflow-y-auto space-y-4 pr-1 flex-grow">
+              <div className="mt-4 overflow-y-auto space-y-3.5 pr-1 flex-grow">
                 {previewQuiz.questions?.map((q, qIdx) => (
-                  <div key={qIdx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                  <div key={qIdx} className="p-4 rounded-2xl bg-[#F7F9FB] space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="text-xs font-bold text-slate-900">
-                        <span className="text-orange-600 font-black mr-1.5">{qIdx + 1}.</span>
+                      <p className="text-xs font-semibold text-[#1C1C1C]">
+                        <span className="text-orange-600 mr-1.5">{qIdx + 1}.</span>
                         {q.text}
                       </p>
-                      <span className="text-[10px] font-mono font-bold text-slate-400 bg-white border border-slate-200 px-2 py-0.5 rounded-md shrink-0 flex items-center gap-1">
+                      <span className="text-[10px] tabular-nums font-medium text-black/50 bg-white border border-black/[0.06] px-2 py-0.5 rounded-md shrink-0 flex items-center gap-1">
                         <Clock size={10} />
                         {q.timeLimit || 20}s
                       </span>
                     </div>
 
-                    {/* Allocated Question Image preview */}
                     {q.mediaUrl && (
-                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-black/5 relative max-h-48 flex items-center justify-center">
-                        <img 
-                          src={q.mediaUrl} 
-                          alt={`Question ${qIdx + 1} Visual`} 
-                          className="w-full h-44 object-cover" 
+                      <div className="rounded-xl overflow-hidden bg-black/5 relative max-h-48 flex items-center justify-center">
+                        <img
+                          src={q.mediaUrl}
+                          alt={`Question ${qIdx + 1} Visual`}
+                          className="w-full h-44 object-cover"
                         />
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[10px] font-bold text-white flex items-center gap-1">
+                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-xs text-[10px] font-medium text-white flex items-center gap-1">
                           <ImageIcon size={11} /> Question Image
                         </div>
                       </div>
@@ -779,12 +864,12 @@ export default function GamesManagementPage() {
                       {q.options?.map((opt, optIdx) => {
                         const isCorrect = q.correctAnswer?.includes(optIdx);
                         return (
-                          <div 
-                            key={optIdx} 
-                            className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-between border ${
-                              isCorrect 
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
-                                : 'bg-white text-slate-600 border-slate-200/80'
+                          <div
+                            key={optIdx}
+                            className={`p-2.5 rounded-xl text-xs font-medium flex items-center justify-between border ${
+                              isCorrect
+                                ? 'bg-[#E2F5EA] text-emerald-900 border-emerald-200'
+                                : 'bg-white text-[#1C1C1C] border-black/[0.06]'
                             }`}
                           >
                             <span>{opt}</span>
@@ -801,10 +886,10 @@ export default function GamesManagementPage() {
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end shrink-0">
-                <button 
+              <div className="pt-4 border-t border-black/[0.06] flex items-center justify-end shrink-0">
+                <button
                   onClick={() => setPreviewQuiz(null)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#F7F9FB] hover:bg-black/[0.06] text-[#1C1C1C] text-xs font-medium transition-colors cursor-pointer"
                 >
                   Close Preview
                 </button>
@@ -813,8 +898,6 @@ export default function GamesManagementPage() {
           </div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }
-

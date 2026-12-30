@@ -363,7 +363,7 @@ export default function UserDetailsPage() {
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
                   isAdmin
-                    ? 'bg-[#EDEEFC] text-[#1C1C1C]'
+                    ? 'bg-[#FFF1E6] text-orange-700'
                     : 'bg-black/[0.05] text-black/70'
                 }`}
               >
@@ -403,7 +403,7 @@ export default function UserDetailsPage() {
             type="button"
             disabled={actionLoading === 'role'}
             onClick={handleToggleRole}
-            className="px-3.5 py-2 rounded-xl bg-[#1C1C1C] hover:bg-black/85 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {actionLoading === 'role' ? (
               <Loader2 size={14} className="animate-spin" />
@@ -488,7 +488,7 @@ export default function UserDetailsPage() {
                 className="w-14 h-14 rounded-2xl object-cover ring-1 ring-black/[0.08]"
               />
             ) : (
-              <div className="w-14 h-14 rounded-2xl bg-[#1C1C1C] text-white text-lg font-semibold flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#FFF1E6] text-orange-600 text-lg font-semibold flex items-center justify-center shrink-0">
                 {fullName.charAt(0).toUpperCase()}
               </div>
             )}
@@ -636,10 +636,10 @@ export default function UserDetailsPage() {
                     <div
                       key={evtId || evt.title}
                       onClick={() => evtId && router.push(`/events/${evtId}`)}
-                      className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white border border-black/[0.06] hover:border-black/[0.15] transition-all cursor-pointer group"
+                      className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white border border-black/[0.06] hover:border-orange-500/35 transition-all cursor-pointer group"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-xl bg-[#EDEEFC] overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold text-[#1C1C1C]">
+                        <div className="w-11 h-11 rounded-xl bg-[#FFF1E6] overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold text-orange-600">
                           {img ? (
                             <img
                               src={img}
