@@ -27,13 +27,22 @@ const routeMeta: Record<string, { section: string; label: string }> = {
   '/revenue': { section: 'Dashboards', label: 'Revenue' },
   '/games': { section: 'Pages', label: 'Games' },
   '/games/create': { section: 'Pages', label: 'Create Quiz' },
+  '/notifications': { section: 'Pages', label: 'Notifications' },
   '/settings': { section: 'Pages', label: 'Account' },
 };
 
 export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { events, users, waitlist, quizzes, isRefreshing, refreshData } = useAdminData();
+  const {
+    events,
+    users,
+    waitlist,
+    quizzes,
+    unreadNotificationsCount,
+    isRefreshing,
+    refreshData,
+  } = useAdminData();
 
   const [starred, setStarred] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -70,55 +79,55 @@ export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopB
     (pathname.startsWith('/events/')
       ? { section: 'Events', label: 'Event Details' }
       : pathname.startsWith('/users/')
-      ? { section: 'Users', label: 'User Details' }
-      : { section: 'Dashboards', label: 'Overview' });
+        ? { section: 'Users', label: 'User Details' }
+        : { section: 'Dashboards', label: 'Overview' });
 
   const q = searchQuery.trim().toLowerCase();
   const searchResults = q
     ? [
-        ...events
-          .filter((e) => e.title?.toLowerCase().includes(q) || e.category?.toLowerCase().includes(q))
-          .slice(0, 3)
-          .map((e) => ({
-            id: `evt-${e._id || e.id}`,
-            title: e.title,
-            type: 'Event',
-            href: `/events/${e._id || e.id}`,
-          })),
-        ...users
-          .filter((u) => {
-            const name = `${u.firstName || ''} ${u.lastName || ''} ${u.name || ''}`.toLowerCase();
-            return name.includes(q) || u.email?.toLowerCase().includes(q);
-          })
-          .slice(0, 3)
-          .map((u) => ({
-            id: `usr-${u._id || u.id || u.email}`,
-            title: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email,
-            type: 'User',
-            href: u._id || u.id ? `/users/${u._id || u.id}` : '/users',
-          })),
-        ...waitlist
-          .filter((w) => {
-            const name = `${w.firstName || ''} ${w.lastName || ''} ${w.name || ''}`.toLowerCase();
-            return name.includes(q) || w.email?.toLowerCase().includes(q);
-          })
-          .slice(0, 2)
-          .map((w) => ({
-            id: `wl-${w._id || w.id || w.email}`,
-            title: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.name || w.email,
-            type: 'Waitlist',
-            href: '/waitlist',
-          })),
-        ...quizzes
-          .filter((qz) => qz.title?.toLowerCase().includes(q))
-          .slice(0, 2)
-          .map((qz) => ({
-            id: `qz-${qz._id}`,
-            title: qz.title,
-            type: 'Quiz',
-            href: '/games',
-          })),
-      ]
+      ...events
+        .filter((e) => e.title?.toLowerCase().includes(q) || e.category?.toLowerCase().includes(q))
+        .slice(0, 3)
+        .map((e) => ({
+          id: `evt-${e._id || e.id}`,
+          title: e.title,
+          type: 'Event',
+          href: `/events/${e._id || e.id}`,
+        })),
+      ...users
+        .filter((u) => {
+          const name = `${u.firstName || ''} ${u.lastName || ''} ${u.name || ''}`.toLowerCase();
+          return name.includes(q) || u.email?.toLowerCase().includes(q);
+        })
+        .slice(0, 3)
+        .map((u) => ({
+          id: `usr-${u._id || u.id || u.email}`,
+          title: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.name || u.email,
+          type: 'User',
+          href: u._id || u.id ? `/users/${u._id || u.id}` : '/users',
+        })),
+      ...waitlist
+        .filter((w) => {
+          const name = `${w.firstName || ''} ${w.lastName || ''} ${w.name || ''}`.toLowerCase();
+          return name.includes(q) || w.email?.toLowerCase().includes(q);
+        })
+        .slice(0, 2)
+        .map((w) => ({
+          id: `wl-${w._id || w.id || w.email}`,
+          title: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.name || w.email,
+          type: 'Waitlist',
+          href: '/waitlist',
+        })),
+      ...quizzes
+        .filter((qz) => qz.title?.toLowerCase().includes(q))
+        .slice(0, 2)
+        .map((qz) => ({
+          id: `qz-${qz._id}`,
+          title: qz.title,
+          type: 'Quiz',
+          href: '/games',
+        })),
+    ]
     : [];
 
   return (
@@ -236,12 +245,15 @@ export default function TopBar({ onToggleLeftSidebar, onToggleRightPanel }: TopB
 
         <button
           type="button"
-          onClick={onToggleRightPanel}
-          title="Notifications"
-          className="relative p-1.5 rounded-lg text-[#1C1C1C] hover:bg-black/[0.04] transition-colors cursor-pointer"
+          onClick={() => router.push('/notifications')}
+          title="View all notifications"
+          aria-label="View all notifications"
+          className={`relative p-1.5 rounded-lg text-[#1C1C1C] transition-colors cursor-pointer ${
+            pathname === '/notifications' ? 'bg-black/[0.06]' : 'hover:bg-black/[0.04]'
+          }`}
         >
           <Bell size={18} strokeWidth={1.6} />
-          {waitlist.length > 0 && (
+          {unreadNotificationsCount > 0 && (
             <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#1C1C1C]" />
           )}
         </button>

@@ -253,7 +253,15 @@ export default function RightPanel({
         <div className="space-y-7">
           {/* Notifications */}
           <div>
-            <h3 className="text-sm font-semibold text-[#1C1C1C] mb-4">Notifications</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold text-[#1C1C1C]">Notifications</h3>
+              <Link
+                href="/notifications"
+                className="text-[11px] text-black/40 hover:text-[#1C1C1C] transition-colors"
+              >
+                All
+              </Link>
+            </div>
             <div className="space-y-3.5">
               {notifications.map((item) => {
                 const Icon = item.icon;

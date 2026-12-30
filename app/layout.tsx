@@ -10,6 +10,13 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Admin Portal | Eventeev",
   description: "Secure administrative access for the Eventeev platform.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/logo-mark.png", type: "image/png" },
+    ],
+    apple: "/logo-mark.png",
+  },
 };
 
 export default function RootLayout({

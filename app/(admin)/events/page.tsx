@@ -302,8 +302,8 @@ export default function EventManagementPage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-orange-500 via-amber-500 to-rose-500 flex items-center justify-center text-white font-black text-lg">
-                        Eventeev
+                      <div className="w-full h-full bg-slate-950 flex items-center justify-center p-6">
+                        <img src="/logo-light.png" alt="Eventeev" className="h-7 w-auto object-contain opacity-90" />
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
@@ -398,7 +398,9 @@ export default function EventManagementPage() {
                       {imageUrl ? (
                         <img src={imageUrl} alt={event.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       ) : (
-                        <div className="w-full h-full bg-orange-500 flex items-center justify-center text-white font-bold text-xs">EV</div>
+                        <div className="w-full h-full bg-white border border-slate-200 flex items-center justify-center p-3">
+                          <img src="/logo-mark.png" alt="Eventeev" className="w-8 h-8 object-contain" />
+                        </div>
                       )}
                     </div>
 

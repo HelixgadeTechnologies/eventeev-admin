@@ -81,6 +81,10 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent to-slate-950/80" />
 
+        <div className="absolute top-10 left-12 z-10">
+          <Logo light showBadge={false} size="md" />
+        </div>
+
         <div className="absolute bottom-12 left-12 right-12 z-10 text-white space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-bold backdrop-blur-md">
             <Sparkles size={14} />
