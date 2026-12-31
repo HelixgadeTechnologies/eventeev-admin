@@ -31,6 +31,7 @@ import {
   Sparkles,
   Copy,
   Check,
+  ZoomIn,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '@/lib/api';
@@ -39,6 +40,7 @@ import {
   type AdminUser,
   type AdminQuiz,
 } from '@/components/AdminDataContext';
+import AvatarLightbox, { type LightboxProfile } from '@/components/AvatarLightbox';
 
 interface TicketTier {
   _id?: string;
@@ -229,6 +231,7 @@ export default function EventDetailsPage() {
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
   const [auditToast, setAuditToast] = useState(false);
+  const [enlargedProfile, setEnlargedProfile] = useState<LightboxProfile | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -1079,48 +1082,68 @@ export default function EventDetailsPage() {
                 participants[0]?.matchedUserId &&
                 router.push(`/users/${participants[0].matchedUserId}`)
               }
-                  }`}
+            className={`flex items-center gap-4 ${participants[0]?.matchedUserId ? 'cursor-pointer group' : ''
+              }`}
             >
-              <div className="w-16 h-16 rounded-2xl bg-[#FFF1E6] text-orange-600 ring-1 ring-orange-500/20 flex items-center justify-center font-semibold text-xl shrink-0 overflow-hidden">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEnlargedProfile({
+                    src: participants[0]?.avatar,
+                    name:
+                      participants[0]?.fullName ||
+                      `${event.owner?.firstName || ''} ${event.owner?.lastName || ''}`.trim() ||
+                      'Event Host',
+                    subtitle: event.owner?.email,
+                    badge: 'Event Host',
+                  });
+                }}
+                title="Click to enlarge profile image"
+                className="relative group/avatar w-16 h-16 rounded-2xl bg-[#FFF1E6] text-orange-600 ring-1 ring-orange-500/20 flex items-center justify-center font-semibold text-xl shrink-0 overflow-hidden cursor-zoom-in"
+              >
                 {participants[0]?.avatar ? (
                   <img
                     src={participants[0].avatar}
                     alt={participants[0].fullName}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200"
                   />
                 ) : event.owner?.firstName ? (
                   event.owner.firstName.charAt(0).toUpperCase()
                 ) : (
                   'O'
                 )}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1C1C1C] group-hover:text-orange-600 transition-colors truncate">
-                  {event.owner?.firstName} {event.owner?.lastName}
-                </p>
-                <p className="text-xs text-black/40 truncate">{event.owner?.email}</p>
-                {participants[0]?.country && (
-                  <p className="text-[11px] text-black/45 mt-0.5 flex items-center gap-1">
-                    <Globe size={11} />
-                    <span>{participants[0].country}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <a
-              href={`mailto:${event.owner?.email}`}
-              className="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors"
-            >
-              <Mail size={14} />
-              <span>Contact Organizer</span>
-            </a>
+            <span className="absolute inset-0 bg-black/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white">
+              <ZoomIn size={16} />
+            </span>
+          </button>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[#1C1C1C] group-hover:text-orange-600 transition-colors truncate">
+              {event.owner?.firstName} {event.owner?.lastName}
+            </p>
+            <p className="text-xs text-black/40 truncate">{event.owner?.email}</p>
+            {participants[0]?.country && (
+              <p className="text-[11px] text-black/45 mt-0.5 flex items-center gap-1">
+                <Globe size={11} />
+                <span>{participants[0].country}</span>
+              </p>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* SECTION 1: ALL SERVICES USED BY THIS EVENT */}
-      <div className="bg-[#F7F9FB] rounded-2xl p-6 space-y-5">
+        <a
+          href={`mailto:${event.owner?.email}`}
+          className="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+        >
+          <Mail size={14} />
+          <span>Contact Organizer</span>
+        </a>
+      </div>
+    </div>
+      </div >
+
+    {/* SECTION 1: ALL SERVICES USED BY THIS EVENT */ }
+    < div className = "bg-[#F7F9FB] rounded-2xl p-6 space-y-5" >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
@@ -1213,73 +1236,74 @@ export default function EventDetailsPage() {
         );
       })}
     </div>
-  </div>
+  </div >
 
-  {/* SECTION 2: PERSONAL INFORMATION & PER-USER ACTIVITY IN THIS EVENT */ }
-  <div className="bg-[#F7F9FB] rounded-2xl p-6 space-y-5">
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <h3 className="text-sm font-semibold text-[#1C1C1C]">
-            Participant Personal Info & Event Activity
-          </h3>
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F1FD] text-[#1C1C1C] tabular-nums">
-            {participants.length} {participants.length === 1 ? 'Person' : 'People'}
-          </span>
+    {/* SECTION 2: PERSONAL INFORMATION & PER-USER ACTIVITY IN THIS EVENT */ }
+    < div className = "bg-[#F7F9FB] rounded-2xl p-6 space-y-5" >
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h3 className="text-sm font-semibold text-[#1C1C1C]">
+              Participant Personal Info & Event Activity
+            </h3>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F1FD] text-[#1C1C1C] tabular-nums">
+              {participants.length} {participants.length === 1 ? 'Person' : 'People'}
+            </span>
+          </div>
+          <p className="text-xs text-black/40 mt-0.5">
+            Personal profile details and a complete log of actions each user performed in this event (click any row to inspect full details)
+          </p>
         </div>
-        <p className="text-xs text-black/40 mt-0.5">
-          Personal profile details and a complete log of actions each user performed in this event (click any row to inspect full details)
-        </p>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex items-center gap-1 bg-white border border-black/[0.06] p-1 rounded-xl">
-          {(
-            [
-              { id: 'All', label: `All (${participants.length})` },
-              { id: 'Organizer', label: 'Host' },
-              {
-                id: 'Registered',
-                label: `Attendees (${attendeeParticipants.length})`,
-              },
-              {
-                id: 'CheckedIn',
-                label: `Checked In (${checkedInTotal})`,
-              },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setParticipantFilter(tab.id)}
-              className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer ${participantFilter === tab.id
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1 bg-white border border-black/[0.06] p-1 rounded-xl">
+            {(
+              [
+                { id: 'All', label: `All (${participants.length})` },
+                { id: 'Organizer', label: 'Host' },
+                {
+                  id: 'Registered',
+                  label: `Attendees (${attendeeParticipants.length})`,
+                },
+                {
+                  id: 'CheckedIn',
+                  label: `Checked In (${checkedInTotal})`,
+                },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setParticipantFilter(tab.id)}
+                className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer ${participantFilter === tab.id
                   ? 'bg-orange-600 text-white font-medium'
                   : 'text-black/55 hover:text-[#1C1C1C]'
-                }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="relative min-w-[230px]">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-black/35"
-            size={14}
-          />
-          <input
-            type="text"
-            placeholder="Search name, email, country, order…"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl py-2 pl-8 pr-3 text-xs text-[#1C1C1C] placeholder:text-black/30 outline-none transition-colors"
-          />
+          <div className="relative min-w-[230px]">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-black/35"
+              size={14}
+            />
+            <input
+              type="text"
+              placeholder="Search name, email, country, order…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-white border border-black/[0.06] focus:border-orange-500/50 rounded-xl py-2 pl-8 pr-3 text-xs text-[#1C1C1C] placeholder:text-black/30 outline-none transition-colors"
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    {/* Participant Cards / Expandable Rows */}
-    {filteredParticipants.length > 0 ? (
+  {/* Participant Cards / Expandable Rows */ }
+  {
+    filteredParticipants.length > 0 ? (
       <div className="space-y-3">
         {filteredParticipants.map((person) => {
           const isExpanded = expandedKey === person.key;
@@ -1289,8 +1313,8 @@ export default function EventDetailsPage() {
             <div
               key={person.key}
               className={`rounded-2xl bg-white border transition-all overflow-hidden ${isExpanded
-                  ? 'border-orange-500/45 shadow-xs'
-                  : 'border-black/[0.06] hover:border-orange-500/30'
+                ? 'border-orange-500/45 shadow-xs'
+                : 'border-black/[0.06] hover:border-orange-500/30'
                 }`}
             >
               {/* Summary Row */}
@@ -1302,41 +1326,59 @@ export default function EventDetailsPage() {
               >
                 {/* Personal Identity Column */}
                   <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
-                    {person.avatar ? (
-                      <img
-                        src={person.avatar}
-                        alt={person.fullName}
-                        className="w-14 h-14 rounded-2xl object-cover ring-1 ring-black/[0.08] shrink-0"
-                      />
-                    ) : (
-                      <div
-                                ? 'bg-[#FFF1E6] text-orange-600 ring-1 ring-orange-500/20'
-                                : 'bg-[#EDEEFC] text-[#1C1C1C]'
-                          }`}
-                        >
-                          {person.fullName.charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEnlargedProfile({
+                          src: person.avatar,
+                          name: person.fullName,
+                          subtitle: person.email,
+                          badge: isHost ? 'Event Host' : person.ticketTier,
+                        });
+                      }}
+                      title="Click to enlarge profile image"
+                      className="relative group/avatar rounded-2xl overflow-hidden shrink-0 cursor-zoom-in"
+                    >
+                      {person.avatar ? (
+                        <img
+                          src={person.avatar}
+                          alt={person.fullName}
+                          className="w-14 h-14 rounded-2xl object-cover ring-1 ring-black/[0.08] group-hover/avatar:scale-105 transition-transform duration-200"
+                        />
+                      ) : (
+                        <div
+                  className={`w-14 h-14 rounded-2xl font-semibold text-base flex items-center justify-center ${isHost
+                      ? 'bg-[#FFF1E6] text-orange-600 ring-1 ring-orange-500/20'
+                      : 'bg-[#EDEEFC] text-[#1C1C1C]'
+                    }`}
+                      >
+                  {person.fullName.charAt(0).toUpperCase()}
+                </div>
+                    )}
+                <span className="absolute inset-0 bg-black/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white">
+                  <ZoomIn size={15} />
+                </span>
+              </button>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-semibold text-[#1C1C1C]">
-                            {person.fullName}
-                          </span>
-                          {person.isVerifiedAccount && (
-                            <CheckCircle2
-                              size={12}
-                              className="text-orange-500 shrink-0"
-                              aria-label="Verified"
-                            />
-                          )}
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      isHost
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-semibold text-[#1C1C1C]">
+                    {person.fullName}
+                  </span>
+                  {person.isVerifiedAccount && (
+                    <CheckCircle2
+                      size={12}
+                      className="text-orange-500 shrink-0"
+                      aria-label="Verified"
+                    />
+                  )}
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${isHost
                         ? 'bg-[#FFF1E6] text-orange-700'
                         : 'bg-[#E6F1FD] text-[#1C1C1C]'
-                    }`}
-                          >
+                      }`}
+                  >
                     {isHost ? 'Event Host' : person.ticketTier}
                   </span>
                   <span className="px-2 py-0.5 rounded-md text-[10px] text-black/55 bg-[#F7F9FB]">
@@ -1376,18 +1418,18 @@ export default function EventDetailsPage() {
                 <span
                   key={i}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 ${act.status === 'host'
-                      ? 'bg-[#FFF1E6] text-orange-700'
-                      : act.status === 'completed'
-                        ? 'bg-[#F7F9FB] text-[#1C1C1C]'
-                        : 'bg-amber-50 text-amber-700'
+                    ? 'bg-[#FFF1E6] text-orange-700'
+                    : act.status === 'completed'
+                      ? 'bg-[#F7F9FB] text-[#1C1C1C]'
+                      : 'bg-amber-50 text-amber-700'
                     }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${act.status === 'host'
-                        ? 'bg-orange-500'
-                        : act.status === 'completed'
-                          ? 'bg-emerald-500'
-                          : 'bg-amber-500'
+                      ? 'bg-orange-500'
+                      : act.status === 'completed'
+                        ? 'bg-emerald-500'
+                        : 'bg-amber-500'
                       }`}
                   />
                   {act.label}
@@ -1404,8 +1446,8 @@ export default function EventDetailsPage() {
 
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${person.isCheckedIn
-                    ? 'bg-[#E2F5EA] text-emerald-800'
-                    : 'bg-[#FFF1E6] text-orange-700'
+                  ? 'bg-[#E2F5EA] text-emerald-800'
+                  : 'bg-[#FFF1E6] text-orange-700'
                   }`}
               >
                 {isHost
@@ -1424,7 +1466,7 @@ export default function EventDetailsPage() {
           </div>
                   </div>
 
-                  {/* Expanded Drawer: Full Personal Information + Detailed Event Activity Log */}
+                  {/* Expanded Drawer: Full Personal Information + Detailed Event Activity Log */ }
     <AnimatePresence>
       {isExpanded && (
         <motion.div
@@ -1435,266 +1477,290 @@ export default function EventDetailsPage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Left: Personal Information Card */}
-              <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-black/[0.05] space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
-                    <User size={13} className="text-orange-600" />
-                    <span>Personal Information</span>
-                  </h4>
+            <div className="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-black/[0.05] space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
+                  <User size={13} className="text-orange-600" />
+                  <span>Personal Information</span>
+                </h4>
 
-                  {person.matchedUserId && (
-                    <Link
-                      href={`/users/${person.matchedUserId}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-[11px] font-medium text-orange-600 hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Full User Profile</span>
-                      <ExternalLink size={11} />
-                    </Link>
-                  )}
-                </div>
+                {person.matchedUserId && (
+                  <Link
+                    href={`/users/${person.matchedUserId}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-[11px] font-medium text-orange-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Full User Profile</span>
+                    <ExternalLink size={11} />
+                  </Link>
+                )}
+              </div>
 
-                  {/* Large User Profile Picture Area */}
-                  <div className="flex items-center gap-4 pt-1">
+              {/* Large User Profile Picture Area */}
+              <div className="flex items-center gap-4 pt-1">
+                      < button
+                      type="button"
+                    onClick={() =>
+                      setEnlargedProfile({
+                        src: person.avatar,
+                        name: person.fullName,
+                        subtitle: person.email,
+                        badge: isHost ? 'Event Host' : person.ticketTier,
+                      })
+                    }
+                    title="Click to enlarge profile image"
+                    className="relative group/avatar rounded-2xl overflow-hidden shrink-0 cursor-zoom-in"
+                  >
                     {person.avatar ? (
                       <img
                         src={person.avatar}
                         alt={person.fullName}
-                        className="w-20 h-20 rounded-2xl object-cover ring-2 ring-orange-500/20 shrink-0"
+                        className="w-20 h-20 rounded-2xl object-cover ring-2 ring-orange-500/20 group-hover/avatar:scale-105 transition-transform duration-200"
                       />
                     ) : (
                       <div
-                        className={`w-20 h-20 rounded-2xl font-semibold text-2xl flex items-center justify-center shrink-0 ${isHost
+                        className={`w-20 h-20 rounded-2xl font-semibold text-2xl flex items-center justify-center ${isHost
                             ? 'bg-[#FFF1E6] text-orange-600 ring-2 ring-orange-500/20'
                             : 'bg-[#EDEEFC] text-[#1C1C1C]'
                           }`}
-                      >
-                        {person.fullName.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1C1C1C] truncate">
-                        {person.fullName}
-                      </p>
-                      <p className="text-xs text-black/45 truncate mt-0.5">
-                        {person.email}
-                      </p>
-                      <span
-                        className={`inline-flex mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${isHost
-                            ? 'bg-[#FFF1E6] text-orange-700'
-                            : 'bg-[#E6F1FD] text-[#1C1C1C]'
-                          }`}
-                      >
-                        {isHost ? 'Event Host' : person.ticketTier}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 text-xs pt-3 border-t border-black/[0.05]">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-black/40">Full Name</span>
-                      <span className="font-medium text-[#1C1C1C]">
-                        {person.fullName}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-black/40">Email</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(person.email, `email-${person.key}`)}
-                        className="inline-flex items-center gap-1 text-[#1C1C1C] hover:text-orange-600 cursor-pointer truncate max-w-[210px]"
-                      >
-                        <span className="truncate">{person.email}</span>
-                        {copiedValue === `email-${person.key}` ? (
-                          <Check size={11} className="text-emerald-600 shrink-0" />
-                        ) : (
-                          <Copy size={11} className="text-black/30 shrink-0" />
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-black/40">Country / Location</span>
-                      <span className="text-[#1C1C1C]">{person.country}</span>
-                    </div>
-
-                    {person.phone && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-black/40">Phone Number</span>
-                        <span className="text-[#1C1C1C]">{person.phone}</span>
-                      </div>
-                    )}
-
-                    {person.organization && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-black/40">Organization</span>
-                        <span className="text-[#1C1C1C]">
-                          {person.organization}
-                          {person.jobTitle ? ` • ${person.jobTitle}` : ''}
-                        </span>
-                      </div>
-                    )}
-
-                    {person.timezone && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-black/40">Timezone</span>
-                        <span className="text-[#1C1C1C]">{person.timezone}</span>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-black/40">Platform Account</span>
-                      <span className="text-[#1C1C1C] font-medium">
-                        {person.matchedUserId
-                          ? `Registered (${person.platformRole})`
-                          : 'Guest Ticketholder'}
-                      </span>
-                    </div>
-
-                    {person.orderId && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-black/40">
-                          {isHost ? 'Event Reference' : 'Order Reference'}
-                        </span>
-                        <span className="font-mono text-[11px] text-[#1C1C1C]">
-                          {person.orderId}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-black/40">
-                        {isHost ? 'Event Gross Managed' : 'Ticket Contribution'}
-                      </span>
-                      <span className="font-semibold text-orange-600 tabular-nums">
-                        {person.amountPaid > 0
-                          ? `$${person.amountPaid.toLocaleString()}`
-                          : 'Free ($0)'}
-                      </span>
-                    </div>
-
-                    {person.extraFields.map((ef) => (
-                      <div
-                        key={ef.label}
-                        className="flex items-center justify-between gap-2"
-                      >
-                        <span className="text-black/40 capitalize">{ef.label}</span>
-                        <span className="text-[#1C1C1C] truncate max-w-[190px]">
-                          {ef.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 flex items-center gap-2">
-                    <a
-                      href={`mailto:${person.email}`}
-                      className="flex-1 py-1.5 px-3 rounded-xl bg-[#FFF1E6] hover:bg-orange-100 text-orange-700 text-xs font-medium text-center transition-colors inline-flex items-center justify-center gap-1.5"
-                    >
-                      <Mail size={12} />
-                      <span>Email User</span>
-                    </a>
-                    {person.matchedUserId && (
-                      <button
-                        type="button"
-                        onClick={() => router.push(`/users/${person.matchedUserId}`)}
-                        className="flex-1 py-1.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors cursor-pointer"
-                      >
-                        Open User Page
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right: Chronological Timeline of What This User Did in the Event */}
-                <div className="lg:col-span-7 bg-white rounded-2xl p-4 border border-black/[0.05] space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-orange-600" />
-                      <span>What {person.fullName} Did in This Event</span>
-                    </h4>
-                    <span className="text-[11px] text-black/40">
-                      {person.actions.length} recorded actions
-                    </span>
-                  </div>
-
-                  <div className="space-y-3 pt-1 border-t border-black/[0.05]">
-                    {person.actions.map((act, aIdx) => (
-                      <div key={aIdx} className="relative flex items-start gap-3">
-                        {aIdx < person.actions.length - 1 && (
-                          <span className="absolute left-2.5 top-6 bottom-[-10px] w-px bg-black/[0.08]" />
-                        )}
-                        <span
-                          className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${act.status === 'host'
-                              ? 'bg-[#FFF1E6] text-orange-600'
-                              : act.status === 'completed'
-                                ? 'bg-[#E2F5EA] text-emerald-700'
-                                : 'bg-amber-50 text-amber-600'
-                            }`}
                         >
-                          {act.status === 'pending' ? (
-                            <Clock size={11} />
-                          ) : (
-                            <Check size={11} />
-                          )}
-                        </span>
+                    {person.fullName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="absolute inset-0 bg-black/35 opacity-0 group-hover/avatar:opacity-100 transition-opacity flex items-center justify-center text-white">
+                  <ZoomIn size={18} />
+                </span>
+              </button>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-semibold text-[#1C1C1C]">
-                              {act.label}
-                            </p>
-                            {act.timestamp && (
-                              <span className="text-[10px] text-black/40 shrink-0">
-                                {act.timestamp}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-black/55 mt-0.5 leading-relaxed">
-                            {act.detail}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#1C1C1C] truncate">
+                  {person.fullName}
+                </p>
+                <p className="text-xs text-black/45 truncate mt-0.5">
+                  {person.email}
+                </p>
+                <span
+                  className={`inline-flex mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${isHost
+                    ? 'bg-[#FFF1E6] text-orange-700'
+                    : 'bg-[#E6F1FD] text-[#1C1C1C]'
+                    }`}
+                >
+                  {isHost ? 'Event Host' : person.ticketTier}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs pt-3 border-t border-black/[0.05]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-black/40">Full Name</span>
+                <span className="font-medium text-[#1C1C1C]">
+                  {person.fullName}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-black/40">Email</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(person.email, `email-${person.key}`)}
+                  className="inline-flex items-center gap-1 text-[#1C1C1C] hover:text-orange-600 cursor-pointer truncate max-w-[210px]"
+                >
+                  <span className="truncate">{person.email}</span>
+                  {copiedValue === `email-${person.key}` ? (
+                    <Check size={11} className="text-emerald-600 shrink-0" />
+                  ) : (
+                    <Copy size={11} className="text-black/30 shrink-0" />
+                  )}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-black/40">Country / Location</span>
+                <span className="text-[#1C1C1C]">{person.country}</span>
+              </div>
+
+              {person.phone && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-black/40">Phone Number</span>
+                  <span className="text-[#1C1C1C]">{person.phone}</span>
+                </div>
+              )}
+
+              {person.organization && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-black/40">Organization</span>
+                  <span className="text-[#1C1C1C]">
+                    {person.organization}
+                    {person.jobTitle ? ` • ${person.jobTitle}` : ''}
+                  </span>
+                </div>
+              )}
+
+              {person.timezone && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-black/40">Timezone</span>
+                  <span className="text-[#1C1C1C]">{person.timezone}</span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-black/40">Platform Account</span>
+                <span className="text-[#1C1C1C] font-medium">
+                  {person.matchedUserId
+                    ? `Registered (${person.platformRole})`
+                    : 'Guest Ticketholder'}
+                </span>
+              </div>
+
+              {person.orderId && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-black/40">
+                    {isHost ? 'Event Reference' : 'Order Reference'}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#1C1C1C]">
+                    {person.orderId}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-black/40">
+                  {isHost ? 'Event Gross Managed' : 'Ticket Contribution'}
+                </span>
+                <span className="font-semibold text-orange-600 tabular-nums">
+                  {person.amountPaid > 0
+                    ? `$${person.amountPaid.toLocaleString()}`
+                    : 'Free ($0)'}
+                </span>
+              </div>
+
+              {person.extraFields.map((ef) => (
+                <div
+                  key={ef.label}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="text-black/40 capitalize">{ef.label}</span>
+                  <span className="text-[#1C1C1C] truncate max-w-[190px]">
+                    {ef.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 flex items-center gap-2">
+              <a
+                href={`mailto:${person.email}`}
+                className="flex-1 py-1.5 px-3 rounded-xl bg-[#FFF1E6] hover:bg-orange-100 text-orange-700 text-xs font-medium text-center transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                <Mail size={12} />
+                <span>Email User</span>
+              </a>
+              {person.matchedUserId && (
+                <button
+                  type="button"
+                  onClick={() => router.push(`/users/${person.matchedUserId}`)}
+                  className="flex-1 py-1.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors cursor-pointer"
+                >
+                  Open User Page
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Chronological Timeline of What This User Did in the Event */}
+          <div className="lg:col-span-7 bg-white rounded-2xl p-4 border border-black/[0.05] space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold text-[#1C1C1C] flex items-center gap-1.5">
+                <Sparkles size={13} className="text-orange-600" />
+                <span>What {person.fullName} Did in This Event</span>
+              </h4>
+              <span className="text-[11px] text-black/40">
+                {person.actions.length} recorded actions
+              </span>
+            </div>
+
+            <div className="space-y-3 pt-1 border-t border-black/[0.05]">
+              {person.actions.map((act, aIdx) => (
+                <div key={aIdx} className="relative flex items-start gap-3">
+                  {aIdx < person.actions.length - 1 && (
+                    <span className="absolute left-2.5 top-6 bottom-[-10px] w-px bg-black/[0.08]" />
+                  )}
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${act.status === 'host'
+                      ? 'bg-[#FFF1E6] text-orange-600'
+                      : act.status === 'completed'
+                        ? 'bg-[#E2F5EA] text-emerald-700'
+                        : 'bg-amber-50 text-amber-600'
+                      }`}
+                  >
+                    {act.status === 'pending' ? (
+                      <Clock size={11} />
+                    ) : (
+                      <Check size={11} />
+                    )}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#1C1C1C]">
+                        {act.label}
+                      </p>
+                      {act.timestamp && (
+                        <span className="text-[10px] text-black/40 shrink-0">
+                          {act.timestamp}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-black/55 mt-0.5 leading-relaxed">
+                      {act.detail}
+                    </p>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-                    )}
-          </AnimatePresence>
+              ))}
+            </div>
+          </div>
         </div>
+            </motion.div>
+                    )
+  }
+          </AnimatePresence >
+        </div >
       );
-            })}
-  </div>
+})}
+  </div >
         ) : (
-    <div className="py-14 text-center bg-white rounded-2xl border border-black/[0.05]">
-      <User size={22} className="mx-auto text-black/30 mb-2" />
-      <p className="text-xs font-medium text-[#1C1C1C]">
-        No participants match your current filter
-      </p>
-      <p className="text-[11px] text-black/40 mt-1">
-        {searchTerm || participantFilter !== 'All'
-          ? 'Try resetting the filter or search term.'
-          : 'No attendee records have been logged for this event yet.'}
-      </p>
-      {(searchTerm || participantFilter !== 'All') && (
-        <button
-          type="button"
-          onClick={() => {
-            setSearchTerm('');
-            setParticipantFilter('All');
-          }}
-          className="mt-3 px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors cursor-pointer"
-        >
-          Reset Filters
-        </button>
-      )}
-    </div>
-  )
+  <div className="py-14 text-center bg-white rounded-2xl border border-black/[0.05]">
+    <User size={22} className="mx-auto text-black/30 mb-2" />
+    <p className="text-xs font-medium text-[#1C1C1C]">
+      No participants match your current filter
+    </p>
+    <p className="text-[11px] text-black/40 mt-1">
+      {searchTerm || participantFilter !== 'All'
+        ? 'Try resetting the filter or search term.'
+        : 'No attendee records have been logged for this event yet.'}
+    </p>
+    {(searchTerm || participantFilter !== 'All') && (
+      <button
+        type="button"
+        onClick={() => {
+          setSearchTerm('');
+          setParticipantFilter('All');
+        }}
+        className="mt-3 px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-medium transition-colors cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    )}
+  </div>
+)
 }
       </div >
+
+  {/* Enlarged Profile Photo Lightbox */ }
+  < AvatarLightbox
+profile = { enlargedProfile }
+onClose = {() => setEnlargedProfile(null)}
+      />
     </div >
   );
 }

@@ -21,11 +21,13 @@ import {
   Check,
   UserCheck,
   ChevronRight,
+  ZoomIn,
   X,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '@/lib/api';
 import { useAdminData, type AdminEvent } from '@/components/AdminDataContext';
+import AvatarLightbox, { type LightboxProfile } from '@/components/AvatarLightbox';
 
 interface DetailedUser {
   _id?: string;
@@ -72,6 +74,7 @@ export default function UserDetailsPage() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [enlargedProfile, setEnlargedProfile] = useState<LightboxProfile | null>(null);
 
   useEffect(() => {
     let ignore = false;
@@ -481,17 +484,34 @@ export default function UserDetailsPage() {
         {/* Left Column: Profile & Account Metadata */}
         <div className="xl:col-span-1 bg-[#F7F9FB] rounded-2xl p-6 space-y-6 h-fit">
           <div className="flex items-center gap-4">
-            {user.avatar ? (
-              <img
-                src={user.avatar}
-                alt={fullName}
-                className="w-14 h-14 rounded-2xl object-cover ring-1 ring-black/[0.08]"
-              />
-            ) : (
-              <div className="w-14 h-14 rounded-2xl bg-[#FFF1E6] text-orange-600 text-lg font-semibold flex items-center justify-center shrink-0">
-                {fullName.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() =>
+                setEnlargedProfile({
+                  src: user.avatar,
+                  name: fullName,
+                  subtitle: user.email,
+                  badge: user.role || 'User',
+                })
+              }
+              title="Click to enlarge profile image"
+              className="relative group shrink-0 rounded-2xl overflow-hidden cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-orange-500/40"
+            >
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt={fullName}
+                  className="w-16 h-16 rounded-2xl object-cover ring-1 ring-black/[0.08] group-hover:scale-105 transition-transform duration-200"
+                />
+              ) : (
+                <div className="w-16 h-16 rounded-2xl bg-[#FFF1E6] text-orange-600 text-xl font-semibold flex items-center justify-center">
+                  {fullName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                <ZoomIn size={16} />
+              </span>
+            </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
@@ -707,6 +727,12 @@ export default function UserDetailsPage() {
           </div>
         </div>
       </div>
+
+      {/* Enlarged Profile Photo Lightbox */}
+      <AvatarLightbox
+        profile={enlargedProfile}
+        onClose={() => setEnlargedProfile(null)}
+      />
     </div>
   );
 }
